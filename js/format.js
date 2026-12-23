@@ -1,0 +1,89 @@
+// Arabic text helpers shared by the training logic, notifications, CSV and the interface.
+
+const FSI = '\u2068', PDI = '\u2069';
+let arabicDigits = false;
+
+/** Choose the digits used by every helper below: 'latn' (default) or 'arab'. */
+export function setDigits(system) { arabicDigits = system === 'arab'; }
+
+/** Convert the digits of a finished string to the chosen system. */
+export function digits(text) {
+  if (!arabicDigits) return String(text);
+  return String(text)
+    .replace(/(\d)\.(\d)/g, '$1٫$2')
+    .replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+}
+
+/** Wrap text so its direction never disturbs the sentence around it. */
+export const isolate = text => FSI + text + PDI;
+
+/** 12.5 -> "12.5", at most two decimals, no trailing zeros. */
+export const num = n => digits(String(Math.round(n * 100) / 100));
+
+export const KG_PER_LB = 0.45359237;
+export const toUnit = (kg, unit) => unit === 'lb' ? kg / KG_PER_LB : kg;
+export const fromUnit = (value, unit) =>
+  Math.round((unit === 'lb' ? value * KG_PER_LB : value) * 1000) / 1000;
+export const unitName = unit => unit === 'lb' ? 'رطل' : 'كجم';
+
+/** Weight number in the exercise's own unit, one decimal for lb and two for kg. */
+export function weightValue(kg, unit = 'kg') {
+  const v = toUnit(kg, unit);
+  return unit === 'lb' ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
+}
+export const weight = (kg, unit = 'kg') => isolate(`${num(weightValue(kg, unit))} ${unitName(unit)}`);
+
+/** Arabic count: 1 -> "جولة واحدة", 2 -> "جولتين", 5 -> "5 جولات", 12 -> "12 جولة". */
+export function count(n, [one, two, few, single]) {
+  if (n === 1) return single;
+  if (n === 2) return two;
+  const tail = n % 100;
+  return `${num(n)} ${tail >= 3 && tail <= 10 ? few : one}`;
+}
+export const WORDS = {
+  set: ['جولة', 'جولتين', 'جولات', 'جولة واحدة'],
+  rep: ['تكرار', 'تكرارين', 'تكرارات', 'تكرار واحد'],
+  day: ['يوم', 'يومين', 'أيام', 'يوم واحد'],
+  week: ['أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع واحد'],
+  workout: ['تمرينة', 'تمرينتين', 'تمرينات', 'تمرينة واحدة'],
+  exercise: ['تمرين', 'تمرينين', 'تمارين', 'تمرين واحد'],
+  second: ['ثانية', 'ثانيتين', 'ثواني', 'ثانية واحدة'],
+  minute: ['دقيقة', 'دقيقتين', 'دقايق', 'دقيقة واحدة'],
+};
+export const sets = n => count(n, WORDS.set);
+
+/** 95 -> "1:35", 3700 -> "1:01:40". */
+export function clock(sec) {
+  const s = Math.max(0, Math.round(sec)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  const two = x => String(x).padStart(2, '0');
+  return digits(h ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`);
+}
+
+/** Length of timed work in words: minutes for cardio, seconds for holds. */
+export function duration(sec, kind) {
+  if (kind === 'cardio') return isolate(count(Math.round(sec / 6) / 10, WORDS.minute));
+  return isolate(count(Math.round(sec), WORDS.second));
+}
+
+/** What was done in one set, e.g. "20 كجم × 8", "+5 كجم × 6", "45 ثانية". */
+export function setText(ex, set) {
+  const parts = [];
+  if (set.kg) {
+    const sign = ex.kind === 'body' ? '+' : ex.kind === 'assist' ? 'مساعدة ' : '';
+    parts.push(isolate(`${sign}${num(weightValue(set.kg, ex.unit))} ${unitName(ex.unit)}`));
+  }
+  if (set.reps != null) parts.push(parts.length ? num(set.reps) : isolate(count(set.reps, WORDS.rep)));
+  if (set.sec != null) parts.push(duration(set.sec, ex.kind));
+  return parts.join(' × ');
+}
+
+const ORDINALS = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'التامنة', 'التاسعة', 'العاشرة'];
+export const ordinal = i => ORDINALS[i] ?? `رقم ${num(i + 1)}`;
+
+/** 'YYYY-MM-DD' -> "الاثنين 21 ديسمبر" (the year is added when it is not the current one). */
+export function dateText(date, today = new Date()) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat(`ar-EG-u-nu-${arabicDigits ? 'arab' : 'latn'}`, {
+    weekday: 'long', day: 'numeric', month: 'long', ...(y !== today.getFullYear() && { year: 'numeric' }),
+  }).format(new Date(y, m - 1, d, 12));
+}

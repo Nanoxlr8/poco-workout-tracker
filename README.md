@@ -46,15 +46,38 @@
 | 📈 | **Progressive overload** | Streak, total reps and per-exercise progression chart |
 | 🕒 | **History** | Previous-session hints shown next to each exercise |
 | ✏️ | **Plan editor** | Add, edit or reset exercises for any day |
-| 💾 | **Local auto-save** | Saves to `workout_progress.json` plus a Markdown log; JSON export/import |
-| 📱 | **Installable PWA** | Works on your phone over local Wi-Fi, with offline caching |
+| 💾 | **Safe data** | Saved on the phone at every tap, merged with the PC at home, backup files |
+| 📱 | **Installable app** | Works at the gym with no connection at all |
 
 ## Run
 
-Run `start_app.bat`, then open the local URL it prints. The application stores progress in `workout_progress.json`; this personal history is deliberately excluded from version control.
+**On the phone.** Open the published address (`https://<user>.github.io/poco-workout-tracker/`) in Chrome once while online, then choose *Install app*. From then on it works in airplane mode. Workouts stay on the phone.
+
+**Home sync (optional).** Run `start_app.bat` on the PC and scan the QR code it shows with the phone. The app then merges both sides whenever the phone is on the same Wi-Fi:
+
+- `workout_progress.json` and `workout_log.md`, next to the app folder, always hold all workouts.
+- `workout_backups`, beside them, keeps the last 30 daily copies, the original v1 file, any overwritten edits and the pairing key.
+
+Opening the app on a new device can only add data to the PC, never remove it. Data from the first version is converted automatically and its old copy is left alone.
+
+**Publishing (once).** In the repository: Settings > Pages > Source = *GitHub Actions*. After that every push to `main` runs the tests and publishes the files listed in `app-files.json`, and nothing else.
 
 ## Files
 
-- `index.html`, `app.js`, and `styles.css` provide the application interface.
-- `serve.py` starts the local server.
-- `manifest.json` and `sw.js` support the installable web application.
+| Path | Purpose |
+|---|---|
+| `index.html`, `manifest.json`, `sw.js` | App shell, install information, offline copy and the background rest alarm |
+| `app-files.json` | The files that are cached, served by the PC and published. Add new files here |
+| `js/model.js`, `js/library.js`, `js/format.js` | Data model, v1 migration, merging, exercises, Arabic texts |
+| `js/progress.js`, `js/workout.js` | Training logic and the workout in progress, as pure functions |
+| `js/store.js`, `js/sync.js`, `js/timer.js`, `js/pwa.js`, `js/main.js` | Storage, PC sync and backups, timers, updates, start-up |
+| `server/` | Home sync server, Python 3 standard library only |
+
+## Tests
+
+```
+npm test              # logic, storage and sync against the real server
+npm run test:server   # the server on its own
+npm run test:browser  # the app in Chromium (needs playwright)
+xvfb-run -a node tests/browser/freeze.js   # 150 s rest while the page is frozen
+```

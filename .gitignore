@@ -10,3 +10,6 @@ node_modules/
 dist/
 build/
 qr_connect.png
+workout_log.md
+workout_backups/
+_site/
