@@ -276,7 +276,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 
 .welcome .view-title { font-size: 2rem; line-height: 1.3; padding-top: 1rem; }
 .welcome-plan { background: var(--surface); border-radius: var(--radius); padding-block: .25rem; }
-.welcome-plan li { display: flex; align-items: center; gap: .75rem; padding: .5rem var(--gap); min-height: 52px; }
+.welcome-plan li { display: flex; align-items: center; gap: .75rem; padding: .375rem var(--gap); min-height: 48px; }
 .welcome-plan .row-detail { font-size: .875rem; }
 
 /* ---------- gym mode ---------- */
@@ -309,7 +309,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .ex-hint { color: var(--soft); font-size: .9375rem; }
 .note-line { align-self: flex-start; color: var(--soft); font-weight: 500; text-align: start; }
 
-.sets { margin-top: .875rem; }
+.sets { margin-top: .875rem; container-type: inline-size; }
 .sets-head, .set { display: grid; grid-template-columns: 1.75rem 1fr 1.15fr 1.25rem; align-items: center; gap: .5rem; width: 100%; padding-inline: .5rem; }
 .sets-head { font-size: .875rem; color: var(--faint); padding-bottom: .25rem; }
 .sets-head span:first-child { white-space: nowrap; }
@@ -319,6 +319,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .set-past { color: var(--faint); font-weight: 500; }
 .set-value { font-size: 1.0625rem; }
 .set .set-past, .set .set-value { white-space: nowrap; }
+@container (max-width: 17rem) { .set .set-past, .set .set-value { white-space: normal; } }
 .set-value small { display: block; font-size: .8125rem; color: var(--faint); font-weight: 500; }
 .set-now { background: var(--surface); color: var(--text); min-height: 58px; }
 .set-now .set-no { color: var(--accent); }
@@ -345,15 +346,16 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .rest-over .icon-check { color: var(--good); }
 .all-done { display: flex; align-items: center; gap: .875rem; padding: .25rem .25rem .5rem; font-size: 1.25rem; }
 
-.ring { position: relative; flex: 0 1 auto; width: min(100%, 19rem); aspect-ratio: 1; margin: auto; }
+.ring { position: relative; flex: 1 1 19rem; min-height: 9rem; max-height: 19rem; max-width: 100%; aspect-ratio: 1; align-self: center; margin-block: auto; container-type: size; }
 .ring svg { display: block; width: 100%; height: 100%; }
 .ring line { stroke: var(--raised); stroke-width: 5; stroke-linecap: round; }
 .ring line.on { stroke: var(--accent); }
 .ring.done line { stroke: var(--good); }
 .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-number { font-size: 5.25rem; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
-.ring-number.long { font-size: 3.75rem; }
+.ring-number { font-size: 28cqh; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+.ring-number.long { font-size: 19cqh; }
 .ring-caption { color: var(--soft); font-weight: 600; text-align: center; max-width: 12rem; }
+.just-done, .effort, .record, .offer { flex: none; }
 .just-done { display: flex; align-items: center; gap: .5rem; color: var(--soft); }
 .just-done > .icon { color: var(--good); }
 .just-done span { flex: 1; min-width: 0; }
@@ -492,10 +494,9 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
   .value-btn, .value { min-height: 58px; }
   .value-number { font-size: 2.375rem; }
   .huge { min-height: 66px; }
-  .ring { width: min(100%, 14rem); }
-  .ring-number { font-size: 4rem; }
   .pad-key { min-height: 52px; }
   .pad-cell { min-height: 84px; }
+  .pad-number { font-size: 2.125rem; }
   .ex-name { font-size: 1.5rem; }
 }
 

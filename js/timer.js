@@ -32,7 +32,8 @@ export function createFeedback(store, win = globalThis) {
     audio ??= new Context();
     if (audio.state === 'suspended') audio.resume().catch(() => {});
   };
-  win.addEventListener?.('click', unlock, true);
+  // Starting the sound engine is slow, so the first tap does not wait for it.
+  win.addEventListener?.('click', () => { if (audio) unlock(); else setTimeout(unlock, 400); }, true);
   return {
     /** kind: 'tap', 'set', 'rest', 'work' or 'record'. */
     play(kind) {

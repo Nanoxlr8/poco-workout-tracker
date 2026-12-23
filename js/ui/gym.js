@@ -60,7 +60,7 @@ function lastSet(active) {
 }
 
 function createGym() {
-  let tag = null, quiet = false, guard = 0, mode = '', shownItem = null, celebrated = null;
+  let tag = null, drawn = null, quiet = false, guard = 0, mode = '', shownItem = null, celebrated = null;
   const ring = createRing(), cells = new Map();
   const elapsed = h('span', { class: 'gym-clock' }), place = h('span', { class: 'gym-place' }), track = h('span', { class: 'gym-track', 'aria-hidden': true });
   const finishButton = button({ class: 'gym-finish', text: 'إنهاء', onclick: () => finish() });
@@ -143,6 +143,7 @@ function createGym() {
   function render() {
     const active = now();
     if (!active) { leave(); return; }
+    drawn = active;
     const here = W.current(active), state = app.timer.state();
     const next = !here ? 'empty' : state.mode === 'work' ? 'work' : state.mode === 'rest' && state.left > 0 ? 'rest' : W.remaining(active).exercises ? 'set' : 'done';
     const changed = next !== mode || here?.item.id !== shownItem;
@@ -278,8 +279,8 @@ function createGym() {
       last && h('div', { class: 'just-done' }, icon('check', 20), h('span', {}, h('b', {}, setText(last.ex, last.set)), last.ex.id !== ex.id && h('small', {}, last.ex.ar)),
         button({ class: 'text-btn', icon: 'undo', text: 'تراجع', onclick: () => { if (free()) undo(last.item.id, last.set.id); } })),
       ring.el,
-      strength && h('div', { class: 'effort' }, h('span', { class: 'effort-label' }, 'كان فاضل كام تكرار؟'),
-        effortChips(last.set.rir, rir => { quiet = true; save(W.editSet(now(), last.item.id, last.set.id, { rir })); quiet = false; })));
+      alertOffer() ?? (strength && h('div', { class: 'effort' }, h('span', { class: 'effort-label' }, 'كان فاضل كام تكرار؟'),
+        effortChips(last.set.rir, rir => { quiet = true; save(W.editSet(now(), last.item.id, last.set.id, { rir })); quiet = false; }))));
     if (medal && celebrated !== last.set.id) {
       celebrated = last.set.id;
       animate(medal.querySelector('.icon'), [{ transform: 'scale(.3) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.18) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], 620);
@@ -287,7 +288,6 @@ function createGym() {
         { transform: `rotate(${i * 60}deg) translateY(-14px) scaleY(.2)`, opacity: 0 }, { transform: `rotate(${i * 60}deg) translateY(-25px) scaleY(1)`, opacity: 1, offset: 0.5 }, { transform: `rotate(${i * 60}deg) translateY(-34px) scaleY(.2)`, opacity: 0 }], 800, { delay: 180 }));
     }
     fill(panel,
-      alertOffer(),
       h('button', { type: 'button', class: 'next-card', onclick: () => openList() },
         h('span', { class: 'next-label' }, setIndex ? `الجولة ${num(setIndex + 1)} من ${num(item.goal.sets)}` : 'التمرين الجاي'),
         h('span', { class: 'next-name' }, ex.ar), h('span', { class: 'next-value' }, setText(ex, values))),
@@ -303,8 +303,8 @@ function createGym() {
     if (!supported || permission !== 'default' || !app.store.settings.offerAlerts) return null;
     const answer = async yes => { if (yes) await requestAlerts(); app.store.saveSettings({ offerAlerts: false }); if (gym) render(); };
     return notice({
-      icon: 'bell', title: 'أرنّ لك والشاشة مقفولة؟', actions: [
-        button({ class: 'small accent', text: 'فعّل التنبيه', onclick: () => answer(true) }), button({ class: 'small', text: 'لا شكراً', onclick: () => answer(false) })],
+      icon: 'bell', class: 'offer', title: 'أرنّ لك والشاشة مقفولة؟', actions: [
+        button({ class: 'small accent', text: 'فعّل التنبيه', onclick: () => answer(true) }), button({ class: 'small', text: 'لأ', onclick: () => answer(false) })],
     });
   }
 
@@ -484,7 +484,11 @@ function createGym() {
   });
   const stopTimer = app.timer.onTick(state => { if (gym && mode) tick(state); });
   const seconds = setInterval(() => { if (now() && !document.hidden) elapsed.textContent = clock((Date.now() - now().start) / 1000); }, 1000);
-  const stopStore = app.store.subscribe(changed => { if (gym && !quiet && ['active', 'settings', 'exercises'].some(key => changed.has(key))) render(); });
+  const stopStore = app.store.subscribe(changed => {
+    // The timer hears of a change first and may have drawn it already.
+    const mine = changed.has('settings') || changed.has('exercises') || (changed.has('active') && now() !== drawn);
+    if (gym && !quiet && mine) render();
+  });
   return { el, render, dispose() { stopTimer(); stopStore(); clearInterval(seconds); } };
 }
 

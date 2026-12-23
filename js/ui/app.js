@@ -49,7 +49,6 @@ function mount() {
     pages.inert = sheet;
     open.forEach((layer, i) => { layer.el.inert = i < open.length - 1; });
     for (const el of sheets.children) el.inert = el !== topLayer()?.el;
-    document.body.classList.toggle('covered', open.length > 0);
   };
   watchLayers(arrange);
   matchMedia('(min-width: 900px)').addEventListener('change', () => { arrange(); refreshShown(); });

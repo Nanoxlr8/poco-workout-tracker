@@ -38,7 +38,10 @@ export function createView(spec) {
   return view;
 }
 
-const showing = view => view.el.isConnected && !view.el.hidden && (isWide() || (openPages().at(-1)?.view ?? view) === view);
+const showing = view => {
+  const top = openPages().at(-1);
+  return view.el.isConnected && !view.el.hidden && (isWide() || !top || top.view === view);
+};
 export function refreshShown() { for (const view of views) if (view.dirty && showing(view)) view.refresh(); }
 
 /** Mark every view that shows one of the changed store keys. */
@@ -47,14 +50,14 @@ export function dataChanged(changed) {
   refreshShown();
 }
 
-/** Open a page on top of the current tab. `spec` as in createView, plus beforeBack and onClose. */
+/** Open a page on top of the current tab. `spec` as in createView, plus `nested` (keep the page under it) and onClose. */
 export function openPage(spec) {
   if (isWide()) for (const page of openPages().slice(0, 1)) if (!spec.nested) closeLayer(page);
   const view = createView({ ...spec, back: true, className: `page ${spec.className ?? ''}` });
   pagesHost.append(view.el);
   animate(view.el, [{ transform: 'translateX(-28px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
   const layer = pushLayer({
-    el: view.el, view, sheet: false, beforeBack: spec.beforeBack,
+    el: view.el, view, sheet: false,
     onClose() {
       views.delete(view);
       spec.onClose?.();

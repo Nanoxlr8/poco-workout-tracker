@@ -3,7 +3,7 @@ import { button, h, icon } from './dom.js';
 import { ask, openSheet, toast } from './sheet.js';
 import { empty, notice, row, textField } from './parts.js';
 import { app } from './app-state.js';
-import { WORDS, count, dateText, digits } from '../format.js';
+import { WORDS, count, dateParts, dateText } from '../format.js';
 import { localDate } from '../model.js';
 import { backupFile, csvFile, download, parsePairing, readBackupFile, shareFile } from '../sync.js';
 
@@ -60,7 +60,7 @@ const REASONS = { migration: 'قبل نقل البيانات القديمة', im
 
 export async function openSnapshots() {
   const list = await app.store.listSnapshots();
-  const when = id => `${dateText(localDate(id))}، ${digits(new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }).format(id))}`;
+  const when = id => `${dateText(localDate(id))}، ${dateParts(id, { hour: 'numeric', minute: '2-digit' })}`;
   const sheet = openSheet({
     title: 'نسخ التطبيق التلقائية',
     body: () => list.length ? [

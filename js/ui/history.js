@@ -5,15 +5,12 @@ import { ask, openSheet } from './sheet.js';
 import { empty, isTraining, row, volumeText } from './parts.js';
 import { openSession } from './summary.js';
 import { app } from './app-state.js';
-import { WORDS, count, dateText, digits, num } from '../format.js';
+import { WORDS, count, dateParts, dateText, num } from '../format.js';
 import { addDays, uid } from '../model.js';
 import { sessionTotals, weekStart } from '../progress.js';
 
-const monthName = (month, style = 'long') => {
-  const [y, m] = month.split('-').map(Number);
-  return digits(new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: style, year: 'numeric' }).format(new Date(y, m - 1, 15)));
-};
-export const weekdayLetter = date => new Intl.DateTimeFormat('ar-EG', { weekday: 'narrow' }).format(new Date(`${date}T12:00:00`));
+const monthName = month => dateParts(`${month}-15`, { month: 'long', year: 'numeric' });
+export const weekdayLetter = date => dateParts(date, { weekday: 'narrow' });
 const shift = (month, by) => {
   const [y, m] = month.split('-').map(Number), d = new Date(y, m - 1 + by, 15);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -24,7 +21,7 @@ function sessionRow(s) {
   const t = sessionTotals(s, id => app.store.exercise(id)), minutes = Math.round(t.durationSec / 60);
   const facts = [count(t.sets, WORDS.set), minutes > 0 && count(minutes, WORDS.minute), t.volume > 0 && volumeText(t.volume, app.store.settings.unit)];
   return h('button', { type: 'button', class: 'session-row', onclick: () => openSession(s.id) },
-    h('span', { class: 'day-badge' }, h('b', {}, num(Number(s.date.slice(8)))), h('small', {}, new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(new Date(`${s.date}T12:00:00`)))),
+    h('span', { class: 'day-badge' }, h('b', {}, num(Number(s.date.slice(8)))), h('small', {}, dateParts(s.date, { weekday: 'short' }))),
     h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, s.dayName || 'تمرينة'), h('span', { class: 'row-detail' }, s.dupOf ? 'نسخة مكررة، مش محسوبة' : facts.filter(Boolean).join(' · '))),
     icon('forward', 18));
 }

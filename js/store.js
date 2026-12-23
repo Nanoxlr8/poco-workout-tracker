@@ -148,7 +148,7 @@ export class Store {
       this[key] = next[key];
       this.#rev[key] = Math.max(this.#now(), this.#rev[key] + 1);
     }
-    this.#cache = {};
+    this.#forget(changed);
     // `sessions` goes first and `active` last, so a crash can only repeat a finish, never lose it.
     // Keys whose last write failed are tried again each time.
     const due = new Set([...changed, ...this.#failed.keys()]);
@@ -159,6 +159,9 @@ export class Store {
   }
 
   #emit(changed) { for (const fn of [...this.#listeners]) fn(new Set(changed)); }
+
+  /** Drop computed values, except when only the running workout changed: that happens on every tap. */
+  #forget(changed) { if (changed.some(key => !['active', 'sync', 'meta'].includes(key))) this.#cache = {}; }
 
   /** Save edited records of one collection and queue them for the PC. */
   #put(collection, records) {
@@ -200,7 +203,7 @@ export class Store {
     if (!stored || stored.rev <= this.#rev[key]) return;
     this[key] = this.#clean(KEYS[key], stored);
     this.#rev[key] = stored.rev;
-    this.#cache = {};
+    this.#forget([key]);
     if (key === 'settings') setDigits(this.settings.digits);
     this.#emit([key]);
   }
@@ -244,7 +247,7 @@ export class Store {
   next() { return nextDay(this.program, this.sessions, this.today); }
   estimate(day) { return estimateMinutes(day, this.sessions); }
   get deload() {
-    return this.#memo('deload', () => deload({ program: this.program, index: this.index, exercise: id => this.exercise(id), today: this.today, rules: this.settings.rules }));
+    return this.#memo(`deload${this.today}`, () => deload({ program: this.program, index: this.index, exercise: id => this.exercise(id), today: this.today, rules: this.settings.rules }));
   }
   get weekFirst() { return firstWeekday(this.settings.weekStart); }
   get weeklyGoal() { return this.settings.weeklyGoal || plannedPerWeek(this.program); }

@@ -95,10 +95,15 @@ export function performanceText(ex, sets) {
 const ORDINALS = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'التامنة', 'التاسعة', 'العاشرة'];
 export const ordinal = i => ORDINALS[i] ?? `رقم ${num(i + 1)}`;
 
-/** 'YYYY-MM-DD' -> "الاثنين 21 ديسمبر" (the year is added when it is not the current one). */
-export function dateText(date, today = new Date()) {
-  const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat(`ar-EG-u-nu-${arabicDigits ? 'arab' : 'latn'}`, {
-    weekday: 'long', day: 'numeric', month: 'long', ...(y !== today.getFullYear() && { year: 'numeric' }),
-  }).format(new Date(y, m - 1, d, 12));
+const formatters = new Map();
+/** A date in Arabic words, in the chosen digits. Formatters are kept because making one is slow. */
+export function dateParts(date, options) {
+  const key = JSON.stringify([arabicDigits, options]);
+  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat(`ar-EG-u-nu-${arabicDigits ? 'arab' : 'latn'}`, options));
+  return formatters.get(key).format(typeof date === 'string' ? new Date(`${date}T12:00:00`) : date);
 }
+
+/** 'YYYY-MM-DD' -> "الاثنين 21 ديسمبر" (the year is added when it is not the current one). */
+export const dateText = (date, today = new Date()) => dateParts(date, {
+  weekday: 'long', day: 'numeric', month: 'long', ...(Number(date.slice(0, 4)) !== today.getFullYear() && { year: 'numeric' }),
+});

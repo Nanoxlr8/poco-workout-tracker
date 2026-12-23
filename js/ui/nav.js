@@ -23,7 +23,7 @@ function align() {
 // Waiting for the end of the tap lets "close one sheet, open another" cancel out.
 const alignSoon = () => { if (!due) { due = true; queueMicrotask(align); } };
 
-/** layer = {el, sheet, onClose(), beforeBack()?}. beforeBack returns true to stay open. */
+/** layer = {el, sheet, onClose()}. */
 export function pushLayer(layer) {
   layers.push(layer);
   onChange();
@@ -42,20 +42,13 @@ export function closeLayer(layer) {
 }
 
 /** What the back button does. */
-export function goBack() {
-  const layer = topLayer();
-  if (layer && !layer.beforeBack?.()) closeLayer(layer);
-}
+export function goBack() { if (topLayer()) closeLayer(topLayer()); }
 
 addEventListener('popstate', event => {
   position = event.state?.layer ?? 0;
   if (travelling) travelling = false;
-  else while (layers.length > position) {
-    const before = layers.length;
-    goBack();
-    if (layers.length === before) break; // it asked to stay
-  }
+  else while (layers.length > position) goBack();
   alignSoon();
 });
-addEventListener('keydown', event => { if (event.key === 'Escape' && topLayer()) goBack(); });
+addEventListener('keydown', event => { if (event.key === 'Escape') goBack(); });
 alignSoon();

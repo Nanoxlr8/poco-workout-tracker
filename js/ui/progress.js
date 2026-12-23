@@ -101,7 +101,7 @@ const valueText = (ex, metric) => v => metric === 'reps' ? isolate(count(v, WORD
 
 /** Everything about one exercise: chart, best numbers and every time it was done. */
 export function openExercise(id) {
-  let metric = null, range = 0, more = false;
+  let metric = null, range = 0, shown = 8;
   const { store } = app;
   const page = openPage({
     title: () => store.exercise(id).ar, keys: ['sessions', 'exercises', 'settings', 'body'], className: 'exercise', nested: true,
@@ -123,9 +123,9 @@ export function openExercise(id) {
           points.length > 1 && chips({ label: 'الفترة', class: 'even', value: range, options: RANGES, onpick: redraw(v => { range = v; }) })),
         ex.kind !== 'weight' && ex.kind !== 'time' && !store.bodyweight && h('p', { class: 'hint' }, 'سجّل وزن جسمك في صفحة التقدم عشان نحسب لك أقصى وزن تقديري.'),
         bests(ex, history),
-        section('كل المرات', h('div', { class: 'card list' }, history.slice(0, more ? undefined : 8).map(p => row({
+        section('كل المرات', h('div', { class: 'card list' }, history.slice(0, shown).map(p => row({
           title: performanceText(ex, p.sets), detail: dateText(p.date), onclick: () => openSession(p.sessionId),
-        }))), history.length > 8 && !more && button({ class: 'text-btn', text: `كل المرات (${num(history.length)})`, onclick: () => { more = true; page.refresh(); } })),
+        }))), history.length > shown && button({ class: 'text-btn', text: `كمان (باقي ${num(history.length - shown)})`, onclick: () => { shown += 30; page.refresh(); } })),
       ];
     },
   });

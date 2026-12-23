@@ -9,7 +9,7 @@ export function setOverlayHosts(sheets, toasts) { sheetsHost = sheets; toastHost
  * Open a sheet. body(sheet) returns its content and runs again on sheet.refresh().
  * Returns {el, close(), refresh()}.
  */
-export function openSheet({ title, body, footer, className = '', onClose, beforeBack }) {
+export function openSheet({ title, body, footer, className = '', onClose }) {
   const before = document.activeElement;
   const content = h('div', { class: 'sheet-body' }), foot = h('div', { class: 'sheet-foot' });
   const handle = h('div', { class: 'sheet-handle' });
@@ -31,7 +31,7 @@ export function openSheet({ title, body, footer, className = '', onClose, before
     }),
   };
   const layer = pushLayer({
-    el: root, sheet: true, beforeBack,
+    el: root, sheet: true,
     onClose() {
       onClose?.();
       root.inert = true;
@@ -76,10 +76,9 @@ function dragToClose(grip, panel, sheet) {
 }
 
 /** A question with clear buttons: choices = [{text, icon, class, run}]. Closing it does nothing. */
-export function ask({ title, text, choices, className }) {
+export function ask({ title, text, choices }) {
   return openSheet({
-    title, className: `ask ${className ?? ''}`,
-    body: () => text && h('p', { class: 'ask-text' }, text),
+    title, body: () => text && h('p', { class: 'ask-text' }, text),
     footer: sheet => choices.map(({ text: label, icon: name, class: cls = 'quiet', run }) =>
       button({ class: `big ${cls}`, icon: name, text: label, onclick: () => { sheet.close(); run?.(); } })),
   });
