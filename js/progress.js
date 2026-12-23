@@ -10,7 +10,7 @@ const measure = ex => isTimed(ex) ? 'sec' : 'reps';
 export const workingSets = sets => sets.filter(s => s.tag !== 'warm' && s.tag !== 'drop');
 
 /** Sessions that count in every number: not deleted and not flagged as a double save. */
-export const countable = sessions => sessions.filter(s => !s.del && !s.dupOf);
+const countable = sessions => sessions.filter(s => !s.del && !s.dupOf);
 
 /** Comparable difficulty in kg: more added weight is harder, more assistance is easier. */
 const loadOf = (ex, set) => ex.kind === 'assist' ? -(set.kg ?? 0) : set.kg ?? 0;
@@ -22,7 +22,7 @@ export function e1rm(kg, reps) {
 }
 
 /** Total load of one set including the body for bodyweight moves; null when it is unknown. */
-export function totalLoad(ex, set, bw) {
+function totalLoad(ex, set, bw) {
   if (ex.kind === 'weight') return set.kg;
   if (ex.kind === 'body') return bw ? bw + (set.kg ?? 0) : null;
   if (ex.kind === 'assist') return bw ? Math.max(0, bw - (set.kg ?? 0)) : null;
@@ -74,7 +74,7 @@ function belowMin(ex, performance, min) {
 }
 
 /** Rule 3: the first set was under `min` in the last `runs` workouts at the same load. */
-export function isStalled(ex, history, min, runs = 2) {
+function isStalled(ex, history, min, runs = 2) {
   const recent = history.slice(0, runs);
   return !ex.fixed && recent.length === runs && recent.every(p => belowMin(ex, p, min))
     && recent.every(p => same(loadOf(ex, p.sets[0]), loadOf(ex, recent[0].sets[0])));
@@ -104,7 +104,7 @@ export function nextTarget({ ex, item, history, today, rules }) {
 
   if (!last) {
     const reason = isTimed(ex) || ex.fixed ? 'أول مرة: امشي على هدف البرنامج'
-      : ex.kind === 'weight' ? `أول مرة: اختار وزن مريح تكمّل بيه ${amountText(item.max)}`
+      : ex.kind === 'weight' ? `أول مرة: اختار وزن تكمّل بيه من ${num(item.min)} لـ ${amountText(item.max)}`
         : `أول مرة: هدفك من ${num(item.min)} لـ ${amountText(item.max)}`;
     return { rule: 'first', reason, change: 0, sets: repeat(() => make(null, ex.fixed ? item.max : item.min)) };
   }
@@ -379,8 +379,13 @@ export function series(ex, history, metric) {
 }
 
 /** Metrics that have data for this exercise, the most useful first. */
-export const metricsFor = (ex, history) => (isTimed(ex) ? ['sec', 'load'] : ['e1rm', 'load', 'reps', 'volume'])
-  .filter(metric => history.some(p => series(ex, [p], metric).length));
+export const metricsFor = (ex, history) => {
+  // Only part of the body moves in a squat or a crunch, so an estimated maximum means nothing there.
+  const loaded = history.some(p => p.sets.some(s => s.kg > 0)), body = ex.kind === 'body';
+  const order = isTimed(ex) ? ['sec', 'load'] : body && !ex.main ? ['reps', 'load', 'volume']
+    : body && !loaded ? ['reps', 'e1rm'] : ['e1rm', 'load', 'reps', 'volume'];
+  return order.filter(metric => history.some(p => series(ex, [p], metric).length));
+};
 
 // ---------- what to train next ----------
 

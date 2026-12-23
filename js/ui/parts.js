@@ -46,7 +46,7 @@ export function holdable(el, step) {
     if (event.button) return;
     repeated = false;
     let wait = 130;
-    const again = () => { repeated = true; step(); wait = Math.max(55, wait * 0.93); timer = setTimeout(again, wait); };
+    const again = () => { if (!el.isConnected) return; repeated = true; step(); wait = Math.max(55, wait * 0.93); timer = setTimeout(again, wait); };
     timer = setTimeout(again, 420);
   });
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, stop);
@@ -85,7 +85,7 @@ export const notice = ({ icon: name, title, text, actions = [], class: cls = '' 
 
 export const textField = ({ label, value, placeholder, oninput, multiline, max = 80 }) => {
   const input = h(multiline ? 'textarea' : 'input', {
-    class: 'field-input', value: value ?? '', placeholder, maxlength: max, dir: 'auto', rows: multiline ? 4 : null,
+    class: 'field-input', value: value ?? '', placeholder, maxlength: max, rows: multiline ? 4 : null,
     ...(!multiline && { type: 'text', enterkeyhint: 'done', autocomplete: 'off' }), oninput: event => oninput(event.target.value),
     onkeydown: event => { if (!multiline && event.key === 'Enter') event.target.blur(); },
   });

@@ -56,7 +56,7 @@ async function ring({ title, body, at }) {
   if (pages.some(page => page.visibilityState === 'visible')) return; // the open page rings itself
   await self.registration.showNotification(title, {
     body, tag: ALARM_TAG, renotify: true, timestamp: at, vibrate: [300, 100, 300, 100, 300],
-    dir: 'rtl', lang: 'ar', icon: `${SCOPE}icons/icon-192.png`,
+    dir: 'rtl', lang: 'ar', icon: `${SCOPE}icons/icon-192.png`, badge: `${SCOPE}icons/badge-96.png`,
   });
 }
 

@@ -2,7 +2,7 @@
 import { animate, button, fill, h, icon } from './dom.js';
 import { closeLayer, pushLayer } from './nav.js';
 import { ask, hideToast, openSheet, toast } from './sheet.js';
-import { chips, empty, fieldsFor, grip, holdable, notice, row, sortable, stepper } from './parts.js';
+import { empty, fieldsFor, grip, holdable, notice, row, sortable, stepper } from './parts.js';
 import { openKeypad } from './keypad.js';
 import { openPicker } from './picker.js';
 import { TAG_NAMES, editExercise, editNote, editSet, effortChips, tagChips } from './editors.js';
@@ -11,7 +11,7 @@ import { openSummary } from './summary.js';
 import { openExercise } from './progress.js';
 import { app } from './app-state.js';
 import * as W from '../workout.js';
-import { WORDS, clock, count, num, setText, sets as setsText } from '../format.js';
+import { WORDS, clock, count, num, plainText, setText, sets as setsText, signed } from '../format.js';
 import { detectRecords, recordText, workingSets } from '../progress.js';
 import { alertStatus, requestAlerts } from '../timer.js';
 
@@ -19,8 +19,6 @@ const HOLD_LEAD = 5; // seconds to grab the bar or get into position
 const GUARD = 450; // a second tap in the same spot must not press the button that just appeared
 
 let gym = null; // the open screen; there is only ever one
-
-export const gymOpen = () => gym !== null;
 
 /** Start (or resume) a workout and open the screen. */
 export function startGym(dayId) {
@@ -187,8 +185,8 @@ function createGym() {
       }),
       h('div', { class: 'ex-head' }, h('h1', { class: 'ex-name' }, ex.ar), ex.en && h('span', { class: 'ex-en', lang: 'en', dir: 'ltr' }, ex.en)),
       partners.length ? h('p', { class: 'ex-tag' }, icon('link', 18), `سوبر سيت مع ${partners.map(it => app.store.exercise(it.exId).ar).join(' و')}`) : null,
-      item.reason && h('p', { class: 'ex-reason' }, icon('arrowUp', 18), item.reason),
-      hint && h('p', { class: 'ex-hint' }, hint),
+      item.reason && h('p', { class: 'ex-reason' }, icon('target', 18), item.reason),
+      hint && h('p', { class: 'ex-hint' }, plainText(hint)),
       item.note && button({ class: 'note-line', icon: 'note', text: item.note, onclick: () => noteFor(item) }),
       setTable(item, ex, done));
 
@@ -277,7 +275,7 @@ function createGym() {
       h('span', { class: 'record-text' }, h('strong', {}, recordText(last.ex, record)), h('span', {}, last.ex.ar)));
     fill(stage,
       medal,
-      last && h('div', { class: 'just-done' }, icon('check', 20), h('span', {}, `${last.ex.ar}: `, h('b', {}, setText(last.ex, last.set))),
+      last && h('div', { class: 'just-done' }, icon('check', 20), h('span', {}, h('b', {}, setText(last.ex, last.set)), last.ex.id !== ex.id && h('small', {}, last.ex.ar)),
         button({ class: 'text-btn', icon: 'undo', text: 'تراجع', onclick: () => { if (free()) undo(last.item.id, last.set.id); } })),
       ring.el,
       strength && h('div', { class: 'effort' }, h('span', { class: 'effort-label' }, 'كان فاضل كام تكرار؟'),
@@ -294,8 +292,8 @@ function createGym() {
         h('span', { class: 'next-label' }, setIndex ? `الجولة ${num(setIndex + 1)} من ${num(item.goal.sets)}` : 'التمرين الجاي'),
         h('span', { class: 'next-name' }, ex.ar), h('span', { class: 'next-value' }, setText(ex, values))),
       h('div', { class: 'pair' },
-        button({ class: 'big quiet', text: `-${num(15)} ث`, label: `قلّل ${num(15)} ثانية`, onclick: () => app.timer.extend(-15) }),
-        button({ class: 'big quiet', text: `+${num(30)} ث`, label: `زوّد ${num(30)} ثانية`, onclick: () => app.timer.extend(30) })),
+        button({ class: 'big quiet', text: `${signed(-15)} ث`, label: `قلّل ${num(15)} ثانية`, onclick: () => app.timer.extend(-15) }),
+        button({ class: 'big quiet', text: `${signed(30)} ث`, label: `زوّد ${num(30)} ثانية`, onclick: () => app.timer.extend(30) })),
       button({ class: 'huge accent', icon: 'skip', text: 'ابدأ دلوقتي', onclick: () => { if (free()) { hold(); app.timer.skip(); } } }));
   }
 
@@ -406,7 +404,7 @@ function createGym() {
         const done = !!now()?.warm[drill.id], left = running?.id === drill.id ? Math.max(0, Math.ceil((running.end - Date.now()) / 1000)) : null;
         return h('div', { class: `drill ${done ? 'done' : ''}` },
           h('button', { type: 'button', class: 'drill-main', role: 'checkbox', 'aria-checked': done, onclick: () => { app.feedback.play('tap'); save(W.toggleWarmup(now(), drill.id)); sheet.refresh(); } },
-            h('span', { class: 'tick' }, icon('check', 20)), h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, app.store.exercise(drill.exId).ar), h('span', { class: 'row-detail' }, drill.text))),
+            h('span', { class: 'tick' }, icon('check', 20)), h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, app.store.exercise(drill.exId).ar), h('span', { class: 'row-detail' }, plainText(drill.text)))),
           drill.sec > 0 && button({
             class: 'small', icon: left === null ? 'timer' : 'stop', text: clock(left ?? drill.sec),
             onclick: () => {

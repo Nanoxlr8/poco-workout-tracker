@@ -1,22 +1,19 @@
 // Runs the real app in Chromium against server/serve.py on a private copy of the app files.
-import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const KEY = 'TESTKEY23456';
 
-/** Copy the deployed files and serve them. `restart()` keeps the port, like the PC being rebooted. */
+/** Serve the files exactly as they are published. `restart()` keeps the port, like the PC being rebooted. */
 export async function serveApp(appAddress = 'https://someone.github.io/gym/') {
   const dir = mkdtempSync(join(tmpdir(), 'poco-app-')), app = join(dir, 'app');
-  for (const file of [...JSON.parse(readFileSync(join(ROOT, 'app-files.json'))), 'sw.js', 'app-files.json']) {
-    mkdirSync(dirname(join(app, file)), { recursive: true });
-    cpSync(join(ROOT, file), join(app, file));
-  }
+  execFileSync('sh', [join(ROOT, '.github/build-site.sh'), app, 'dev']);
   let child, port = 0;
   const start = async () => {
     const code = `

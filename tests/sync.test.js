@@ -157,7 +157,7 @@ test('an edit made while a request is running is sent afterwards', async () => {
 
 test('failures are quiet, honest states and change nothing', async () => {
   const phone = await device();
-  assert.deepEqual([phone.sync.status.state, phone.sync.status.text], ['unpaired', 'محفوظ على الهاتف']);
+  assert.deepEqual([phone.sync.status.state, phone.sync.status.text], ['unpaired', 'محفوظ على الموبايل']);
   assert.equal((await phone.sync.pair({ ...pc, key: 'WRONGKEY9999' })).state, 'key');
   const gone = await serve('gone');
   await gone.stop();

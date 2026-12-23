@@ -2,12 +2,12 @@
 import { button, h, icon } from './dom.js';
 import { openPage } from './view.js';
 import { openSheet, toast } from './sheet.js';
-import { fieldsFor, notice, row, section, stat, stepper, volumeText } from './parts.js';
+import { fieldsFor, notice, row, section, stat, stepper, thousands } from './parts.js';
 import { editNote, editSet, TAG_NAMES } from './editors.js';
 import { openPicker } from './picker.js';
 import { changeChip, changeText } from './tools.js';
 import { app } from './app-state.js';
-import { WORDS, clock, count, dateText, duration, num, setText } from '../format.js';
+import { WORDS, clock, count, dateText, duration, num, setText, toUnit, unitName } from '../format.js';
 import { normalizeSet, uid } from '../model.js';
 
 /** Medals of a workout, one per exercise with its strongest record first. */
@@ -19,7 +19,7 @@ function recordList(records) {
 
 const totals = sum => h('div', { class: 'stats' },
   stat(clock(sum.durationSec), 'المدة'), stat(num(sum.sets), 'جولة'),
-  sum.volume ? stat(volumeText(sum.volume, app.store.settings.unit), 'الحجم')
+  sum.volume ? stat(thousands(Math.round(toUnit(sum.volume, app.store.settings.unit))), 'الحجم', unitName(app.store.settings.unit))
     : sum.reps ? stat(num(sum.reps), 'تكرار') : stat(duration(sum.cardioSec || sum.holdSec, sum.cardioSec ? 'cardio' : 'time'), 'وقت التمرين'));
 
 /** The page shown once, right after "إنهاء". */
@@ -39,7 +39,7 @@ export function openSummary(session) {
         }))) : h('p', { class: 'hint' }, 'دي أول مرة للتمارين دي. من المرة الجاية هتشوف الفرق هنا.'),
         noteRow(s, app.store.saveSession.bind(app.store)),
         next.next && h('p', { class: 'hint' }, `التمرين الجاي: ${next.next.name}، ${whenText(next.nextIn)}.`),
-        h('p', { class: 'hint saved' }, icon('check', 16), app.sync.status.pc ? app.sync.status.text : 'محفوظ على الهاتف'),
+        h('p', { class: 'hint saved' }, icon('check', 16), app.sync.status.pc ? app.sync.status.text : 'محفوظ على الموبايل'),
       ];
     },
     footer: () => button({ class: 'huge accent', text: 'تمام', onclick: () => page.close() }),

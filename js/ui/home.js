@@ -4,12 +4,12 @@ import { createView } from './view.js';
 import { openSheet, toast } from './sheet.js';
 import { isTraining, notice, row } from './parts.js';
 import { openGym, startGym } from './gym.js';
-import { openProgram } from './program.js';
+import { goalText, openProgram } from './program.js';
 import { openSession, whenText } from './summary.js';
 import { weekdayLetter } from './history.js';
 import { app } from './app-state.js';
 import * as W from '../workout.js';
-import { WORDS, count, dateText, isolate, num, sets, weight } from '../format.js';
+import { WORDS, count, dateText, num, sets, weight } from '../format.js';
 import { addDays, dayDiff } from '../model.js';
 import { consistency, nextTarget, weekStart } from '../progress.js';
 import { backupFile, shareFile, transferLink } from '../sync.js';
@@ -81,10 +81,9 @@ function planRows(day) {
   const { store } = app, { rules } = store.settings;
   return h('div', { class: 'plan' }, day.items.map(it => {
     const ex = store.exercise(it.exId), target = nextTarget({ ex, item: it, history: store.history(ex.id), today: store.today, rules });
-    const range = ex.kind === 'cardio' ? isolate(count(it.max / 60, WORDS.minute)) : ex.kind === 'time' ? isolate(`${num(it.max)} ث`) : it.min === it.max ? num(it.max) : isolate(`${num(it.min)}-${num(it.max)}`);
     return h('div', { class: 'plan-row' }, h('span', { class: 'plan-name' }, ex.ar),
-      target.change > 0 && ex.kind !== 'assist' && h('span', { class: 'delta up' }, isolate(`+${weight(target.change, ex.unit).slice(1, -1)}`)),
-      h('span', { class: 'plan-sets' }, it.sets === 1 ? range : `${sets(it.sets)} × ${range}`));
+      target.change > 0 && ex.kind !== 'assist' && h('span', { class: 'delta up' }, icon('arrowUp', 14), weight(target.change, ex.unit)),
+      h('span', { class: 'plan-sets' }, goalText(ex, it)));
   }));
 }
 

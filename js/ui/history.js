@@ -20,7 +20,7 @@ const shift = (month, by) => {
 };
 
 /** One workout as a line: day, name, what was done. */
-export function sessionRow(s) {
+function sessionRow(s) {
   const t = sessionTotals(s, id => app.store.exercise(id)), minutes = Math.round(t.durationSec / 60);
   const facts = [count(t.sets, WORDS.set), minutes > 0 && count(minutes, WORDS.minute), t.volume > 0 && volumeText(t.volume, app.store.settings.unit)];
   return h('button', { type: 'button', class: 'session-row', onclick: () => openSession(s.id) },

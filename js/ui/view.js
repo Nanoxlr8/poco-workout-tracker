@@ -1,6 +1,6 @@
 // Tabs and pages. A view rebuilds its content when the data it names changes, but only while it is
 // on screen; hidden views catch up when they are shown again.
-import { animate, button, fill, h } from './dom.js';
+import { animate, button, fill, h, keepFocus } from './dom.js';
 import { closeLayer, goBack, isWide, openPages, pushLayer } from './nav.js';
 
 const views = new Set();
@@ -20,7 +20,7 @@ export function createView(spec) {
     scroll, footer);
   const view = {
     el, scroll, keys: spec.keys ?? [], dirty: false,
-    refresh() {
+    refresh: () => keepFocus(el, () => {
       const top = scroll.scrollTop;
       view.dirty = false;
       heading.textContent = typeof spec.title === 'function' ? spec.title() : spec.title;
@@ -30,7 +30,7 @@ export function createView(spec) {
       footer.hidden = !foot.length;
       fill(footer, foot);
       scroll.scrollTop = top;
-    },
+    }),
   };
   scroll.addEventListener('scroll', () => el.classList.toggle('scrolled', scroll.scrollTop > 4), { passive: true });
   views.add(view);
@@ -66,4 +66,3 @@ export function openPage(spec) {
   view.el.querySelector('.view-title').focus({ preventScroll: true });
   return { ...view, close: () => closeLayer(layer) };
 }
-

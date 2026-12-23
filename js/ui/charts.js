@@ -1,4 +1,4 @@
-// Hand-written SVG charts. Time runs from right to left, like everything else on the screen.
+// Hand-written SVG charts. Time runs from left to right, so getting stronger looks like going up.
 import { h, svg } from './dom.js';
 import { dayDiff } from '../model.js';
 import { dateText, digits, num } from '../format.js';
@@ -38,7 +38,7 @@ const shortDate = date => {
 export function lineChart({ points: all, format, label, height = 180 }) {
   const points = thin(all), newest = points.at(-1), first = points[0];
   const H = height, { from, to, ticks } = scale(points.map(p => p.value)), days = Math.max(1, dayDiff(first.date, newest.date));
-  const left = PAD, right = W - 40, x = p => points.length === 1 ? (left + right) / 2 : right - dayDiff(first.date, p.date) / days * (right - left);
+  const left = PAD, right = W - 40, x = p => points.length === 1 ? (left + right) / 2 : left + dayDiff(first.date, p.date) / days * (right - left);
   const y = v => H - 26 - (v - from) / (to - from) * (H - 42);
   const value = h('bdi', { class: 'chart-value' }), when = h('span', { class: 'chart-when' });
   const cursor = svg('line', { class: 'chart-cursor', y1: 8, y2: H - 26 }), dot = svg('circle', { class: 'chart-dot', r: 5.5 });
@@ -54,8 +54,8 @@ export function lineChart({ points: all, format, label, height = 180 }) {
     ticks.map(t => [svg('line', { class: 'chart-grid', x1: left - 6, x2: right + 4, y1: y(t), y2: y(t) }), svg('text', { class: 'chart-text', x: W - 2, y: y(t) + 4, 'text-anchor': 'end', direction: 'ltr' }, num(t))]),
     svg('path', { class: 'chart-line', d: line }),
     points.length <= 24 && points.length > 1 && points.map(p => svg('circle', { class: 'chart-point', r: 2.8, cx: x(p), cy: y(p.value) })),
-    points.length > 1 && [svg('text', { class: 'chart-text', x: right, y: H - 6, 'text-anchor': 'end', direction: 'ltr' }, shortDate(first.date)),
-      svg('text', { class: 'chart-text', x: left - 6, y: H - 6, 'text-anchor': 'start', direction: 'ltr' }, shortDate(newest.date))],
+    points.length > 1 && [svg('text', { class: 'chart-text', x: left - 6, y: H - 6, 'text-anchor': 'start', direction: 'ltr' }, shortDate(first.date)),
+      svg('text', { class: 'chart-text', x: right + 4, y: H - 6, 'text-anchor': 'end', direction: 'ltr' }, shortDate(newest.date))],
     cursor, dot);
   let at = points.length - 1;
   const pick = event => {
@@ -68,7 +68,7 @@ export function lineChart({ points: all, format, label, height = 180 }) {
   picture.addEventListener('pointermove', event => { if (event.pressure || event.pointerType === 'mouse') pick(event); });
   for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) picture.addEventListener(type, release);
   picture.addEventListener('keydown', event => {
-    const by = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (by) { at = Math.max(0, Math.min(points.length - 1, at + by)); show(points[at], true); }
   });
   show(newest, false);
@@ -79,18 +79,18 @@ export function lineChart({ points: all, format, label, height = 180 }) {
 /** A tiny line without axes for lists. */
 export function sparkline(values) {
   const low = Math.min(...values), span = Math.max(...values) - low || 1, n = Math.max(1, values.length - 1);
-  const at = (v, i) => `${(62 - i / n * 60).toFixed(1)} ${(span === 1 && values.length === 1 ? 12 : 21 - (v - low) / span * 18).toFixed(1)}`;
+  const at = (v, i) => `${(4 + i / n * 56).toFixed(1)} ${(span === 1 && values.length === 1 ? 12 : 21 - (v - low) / span * 18).toFixed(1)}`;
   return svg('svg', { class: 'spark', viewBox: '0 0 64 24', width: 64, height: 24, 'aria-hidden': true },
     values.length > 1 && svg('path', { d: values.map((v, i) => `${i ? 'L' : 'M'}${at(v, i)}`).join('') }), svg('circle', { r: 2.6, cx: at(values.at(-1), values.length - 1).split(' ')[0], cy: at(values.at(-1), values.length - 1).split(' ')[1] }));
 }
 
-/** Workouts per week as stacked blocks; the newest week is on the left. */
+/** Workouts per week as stacked blocks; the newest week is on the right. */
 export function weekBlocks({ weeks, goal }) {
   const shown = [...weeks].reverse(), tallest = Math.max(goal, ...shown.map(w => w.done));
-  return h('div', { class: 'weeks', role: 'img', 'aria-label': `آخر ${num(shown.length)} أسبوع، والهدف ${num(goal)} في الأسبوع` },
+  return h('div', { class: 'weeks', dir: 'ltr', role: 'img', 'aria-label': `آخر ${num(shown.length)} أسبوع، والهدف ${num(goal)} في الأسبوع` },
     shown.map((week, i) => h('div', { class: `week ${week.met ? 'met' : ''}` },
       h('div', { class: 'week-blocks' }, Array.from({ length: tallest }, (_, k) => h('i', { class: k < week.done ? 'full' : k < goal ? 'open' : 'none' }))),
-      h('span', {}, i % 3 === 2 || i === shown.length - 1 ? shortDate(week.start) : ''))));
+      h('span', {}, (shown.length - 1 - i) % 3 === 0 ? shortDate(week.start) : ''))));
 }
 
 /** Horizontal bars with a mark for the usual amount. items = [{name, value, usual}]. */

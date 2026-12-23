@@ -2,7 +2,7 @@
 import { button, fill, h, icon, svg } from './dom.js';
 import { openSheet } from './sheet.js';
 import { holdable } from './parts.js';
-import { isolate, num, unitName, weightValue, fromUnit, setText } from '../format.js';
+import { isolate, num, signed, unitName, weightValue, fromUnit, setText } from '../format.js';
 import { platesFor, warmupRamp } from '../progress.js';
 import { app } from './app-state.js';
 
@@ -84,12 +84,12 @@ export function changeText(ex, change) {
   const { kg, amount, measure } = change, delta = (kg.to ?? 0) - (kg.from ?? 0);
   if (Math.abs(delta) > 0.01) {
     const better = ex.kind === 'assist' ? delta < 0 : delta > 0;
-    return { better, text: `${isolate(`${delta > 0 ? '+' : '-'}${num(Math.abs(weightValue(delta, ex.unit)))} ${unitName(ex.unit)}`)}` };
+    return { better, text: isolate(`${signed(weightValue(delta, ex.unit))} ${unitName(ex.unit)}`) };
   }
   const more = amount.to - amount.from;
   if (!more) return { better: null, text: 'زي المرة اللي فاتت' };
-  const shown = measure === 'sec' ? (ex.kind === 'cardio' ? `${num(Math.round(Math.abs(more) / 6) / 10)} دقيقة` : `${num(Math.abs(more))} ثانية`) : `${num(Math.abs(more))} تكرار`;
-  return { better: more > 0, text: isolate(`${more > 0 ? '+' : '-'}${shown}`) };
+  const [value, name] = measure === 'reps' ? [more, 'تكرار'] : ex.kind === 'cardio' ? [Math.round(more / 6) / 10, 'دقيقة'] : [more, 'ثانية'];
+  return { better: more > 0, text: isolate(`${signed(value)} ${name}`) };
 }
 
 export const changeChip = ({ better, text }) => h('span', { class: `delta ${better ? 'up' : ''}` }, better !== null && icon(better ? 'arrowUp' : 'arrowDown', 16), text);

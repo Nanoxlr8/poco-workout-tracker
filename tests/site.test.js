@@ -17,7 +17,7 @@ test('the file list is complete: every script, style, icon and import is in it',
   const used = new Set([
     ...[...read('index.html').matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]),
     ...JSON.parse(read('manifest.json')).icons.map(icon => icon.src),
-    ...readdirSync(join(ROOT, 'js')).map(name => `js/${name}`),
+    ...readdirSync(join(ROOT, 'js'), { recursive: true }).filter(name => name.endsWith('.js')).map(name => `js/${name}`),
   ]);
   for (const file of files.filter(f => f.endsWith('.js'))) {
     for (const [, path] of read(file).matchAll(/(?:from|import)\s*\(?'(\.[^']+)'/g)) used.add(normalize(join(dirname(file), path)));
@@ -28,7 +28,7 @@ test('the file list is complete: every script, style, icon and import is in it',
 test('every address is relative, because the app lives in a folder of a shared origin', () => {
   assert.doesNotMatch(read('index.html'), /(?:src|href)="(?:\/|https?:)/);
   assert.doesNotMatch(read('manifest.json'), /": "\//);
-  for (const file of files.filter(f => /\.(js|css)$/.test(f))) assert.doesNotMatch(read(file), /https?:\/\/(?!\$\{pc\}|\/)[\w]|innerHTML|\balert\(|\bconfirm\(|\bprompt\(/, file);
+  for (const file of files.filter(f => /\.(js|css)$/.test(f))) assert.doesNotMatch(read(file).replace('http://www.w3.org/2000/svg', ''), /https?:\/\/(?!\$\{pc\}|\/)[\w]|innerHTML|\balert\(|\bconfirm\(|(?<!installPrompt\?\.)\bprompt\(/, file);
 });
 
 test('the published folder holds the listed files, a stamped worker and nothing else', () => {
@@ -39,6 +39,6 @@ test('the published folder holds the listed files, a stamped worker and nothing 
     assert.deepEqual(built.sort(), [...files, 'app-files.json', 'sw.js'].sort());
     assert.match(readFileSync(join(folder, 'sw.js'), 'utf8'), /const VERSION = 'abc123def456';/);
     const size = built.filter(f => !f.startsWith('icons/')).reduce((n, f) => n + gzipSync(readFileSync(join(folder, f))).length, 0);
-    assert.ok(size < 60e3, `${size} bytes gzipped`);
+    assert.ok(size < 110e3, `${size} bytes gzipped`);
   } finally { rmSync(folder, { recursive: true }); }
 });

@@ -27,7 +27,7 @@ export function openPicker({ title, like, hide = [], onpick }) {
       found.length ? found.map(item) : empty('search', 'مفيش تمرين بالاسم ده', 'تقدر تضيفه بنفسك في ثواني.'),
       button({ class: 'big quiet', icon: 'plus', text: query.trim() ? `أضف "${query.trim()}"` : 'أضف تمرين جديد', onclick: () => createExercise(query.trim(), pick) }));
   };
-  const search = h('input', { class: 'field-input search', type: 'search', placeholder: 'دوّر بالعربي أو English', 'aria-label': 'دوّر على تمرين', dir: 'auto', enterkeyhint: 'search', autocomplete: 'off', oninput: e => { query = e.target.value; draw(); } });
+  const search = h('input', { class: 'field-input search', type: 'search', placeholder: 'دوّر بالعربي أو English', 'aria-label': 'دوّر على تمرين', enterkeyhint: 'search', autocomplete: 'off', oninput: e => { query = e.target.value; draw(); } });
   const filter = chips({
     label: 'العضلة', class: 'scroller', value: muscle, options: [[null, 'الكل'], ...Object.entries(MUSCLES), ['cardio', 'كارديو']],
     onpick: value => { muscle = value; draw(); },

@@ -1,6 +1,6 @@
 // Arabic text helpers shared by the training logic, notifications, CSV and the interface.
 
-const FSI = '\u2068', PDI = '\u2069';
+const FSI = '\u2068', LRI = '\u2066', PDI = '\u2069';
 let arabicDigits = false;
 
 /** Choose the digits used by every helper below: 'latn' (default) or 'arab'. */
@@ -16,6 +16,9 @@ export function digits(text) {
 
 /** Wrap text so its direction never disturbs the sentence around it. */
 export const isolate = text => FSI + text + PDI;
+
+/** A number with its sign on the left, as people write it: "+5", "-15". */
+export const signed = (n, sign = n < 0 ? '-' : '+') => `${LRI}${sign}${num(Math.abs(n))}${PDI}`;
 
 /** 12.5 -> "12.5", at most two decimals, no trailing zeros. */
 export const num = n => digits(String(Math.round(n * 100) / 100));
@@ -59,6 +62,9 @@ export function clock(sec) {
   return digits(h ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`);
 }
 
+/** Keep ranges such as "8-10" in reading order inside Arabic text he or the library wrote. */
+export const plainText = text => digits(text).replace(/[\d٠-٩]+\s*[-–]\s*[\d٠-٩]+/g, range => LRI + range + PDI);
+
 /** Length of timed work in words: minutes for cardio, seconds for holds. */
 export function duration(sec, kind) {
   if (kind === 'cardio') return isolate(count(Math.round(sec / 6) / 10, WORDS.minute));
@@ -69,12 +75,21 @@ export function duration(sec, kind) {
 export function setText(ex, set) {
   const parts = [];
   if (set.kg) {
-    const sign = ex.kind === 'body' ? '+' : ex.kind === 'assist' ? 'مساعدة ' : '';
-    parts.push(isolate(`${sign}${num(weightValue(set.kg, ex.unit))} ${unitName(ex.unit)}`));
+    const value = weightValue(set.kg, ex.unit), shown = ex.kind === 'body' ? signed(value) : num(value);
+    parts.push(isolate(`${ex.kind === 'assist' ? 'مساعدة ' : ''}${shown} ${unitName(ex.unit)}`));
   }
   if (set.reps != null) parts.push(parts.length ? num(set.reps) : isolate(count(set.reps, WORDS.rep)));
-  if (set.sec != null) parts.push(duration(set.sec, ex.kind));
+  if (set.sec != null) parts.push(parts.length && ex.kind === 'time' ? isolate(`${num(set.sec)} ث`) : duration(set.sec, ex.kind));
   return parts.join(' × ');
+}
+
+/** All sets of one exercise in one line, the weight once: "20 كجم × 8، 8، 7". */
+export function performanceText(ex, sets) {
+  const runs = [];
+  for (const set of sets) {
+    if (runs.length && (runs.at(-1)[0].kg ?? 0) === (set.kg ?? 0)) runs.at(-1).push(set); else runs.push([set]);
+  }
+  return runs.map(([first, ...more]) => [setText(ex, first), ...more.map(set => isolate(num(set.reps ?? (ex.kind === 'cardio' ? set.sec / 60 : set.sec))))].join('، ')).join(' | ');
 }
 
 const ORDINALS = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'التامنة', 'التاسعة', 'العاشرة'];

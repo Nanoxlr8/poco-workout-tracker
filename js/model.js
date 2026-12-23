@@ -6,14 +6,16 @@ import { LIBRARY, V1_NAMES, V1_EXERCISE_IDS, defaultProgram, resolveExercise } f
 export const VERSION = 3;
 export const COLLECTIONS = ['sessions', 'programs', 'exercises', 'body'];
 export const KINDS = ['weight', 'body', 'assist', 'time', 'cardio'];
-export const TAGS = ['warm', 'drop', 'fail'];
-export const PROGRAM_ID = 'main';
+const TAGS = ['warm', 'drop', 'fail'];
+const PROGRAM_ID = 'main';
 
 export const DEFAULT_SETTINGS = {
   sound: true,
   vibrate: true,
   keepAwake: true,
   keepAlive: false,
+  offerAlerts: true, // ask once, during a rest, whether to ring on a locked phone
+  welcomed: false,
   digits: 'latn',
   unit: 'kg',
   weekStart: -1,
@@ -170,7 +172,7 @@ const uniqueIds = items => {
   });
 };
 
-export function normalizeItem(raw, seed) {
+function normalizeItem(raw, seed) {
   if (!isObject(raw) || typeof raw.exId !== 'string' || !raw.exId) return null;
   return {
     id: cleanId(raw.id, seed),

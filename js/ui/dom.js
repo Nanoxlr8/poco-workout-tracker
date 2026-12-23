@@ -23,6 +23,14 @@ export const svg = (tag, props, ...children) => build(document.createElementNS(S
 /** Replace everything inside an element. */
 export const fill = (el, ...children) => { el.replaceChildren(...nodes(children)); return el; };
 
+/** Run `redraw` and put the keyboard focus back on the control that had it. */
+export function keepFocus(el, redraw) {
+  const controls = () => [...el.querySelectorAll('button, input, textarea, [tabindex="0"]')];
+  const at = el.contains(document.activeElement) ? controls().indexOf(document.activeElement) : -1;
+  redraw();
+  if (at >= 0 && !el.contains(document.activeElement)) controls()[at]?.focus({ preventScroll: true });
+}
+
 export const icon = (name, size = 24) => svg('svg', {
   class: `icon icon-${name}`, viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': true,
 }, ICONS[name].map(d => svg('path', { d })));
@@ -32,7 +40,7 @@ export const button = ({ class: cls = '', icon: name, text, label, onclick, ...r
   h('button', { type: 'button', class: `btn ${cls}`, 'aria-label': label, onclick, ...rest },
     name && icon(name), text !== undefined && h('span', { class: 'btn-text' }, text), children);
 
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Animate transform and opacity only; resolves when finished or cut short. */
 export function animate(el, frames, duration = 240, options = {}) {

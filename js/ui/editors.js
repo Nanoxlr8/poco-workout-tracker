@@ -3,7 +3,7 @@ import { button, h } from './dom.js';
 import { openKeypad } from './keypad.js';
 import { openSheet } from './sheet.js';
 import { chips, fieldsFor, stepper, textField } from './parts.js';
-import { num, unitName } from '../format.js';
+import { num, signed, unitName } from '../format.js';
 import { app } from './app-state.js';
 
 export const TAG_NAMES = { warm: 'إحماء', drop: 'دروب', fail: 'لآخر نفس' };
@@ -11,7 +11,7 @@ const TAG_OPTIONS = [[null, 'عادية'], ...Object.entries(TAG_NAMES)];
 
 /** Reps he still had in him. */
 export const effortChips = (value, onpick) => chips({
-  label: 'كان فاضل كام تكرار؟', class: 'even', value, options: [[0, num(0)], [1, num(1)], [2, num(2)], [3, `+${num(3)}`]],
+  label: 'كان فاضل كام تكرار؟', class: 'even', value, options: [[0, num(0)], [1, num(1)], [2, num(2)], [3, signed(3)]],
   onpick: v => { onpick(v); },
 });
 

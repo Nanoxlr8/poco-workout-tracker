@@ -9,7 +9,7 @@ import { lineChart, muscleBars, sparkline, weekBlocks } from './charts.js';
 import { openSession } from './summary.js';
 import { app } from './app-state.js';
 import { MUSCLES } from '../library.js';
-import { WORDS, count, dateText, duration, isolate, num, setText, unitName, weight } from '../format.js';
+import { WORDS, count, dateText, duration, isolate, num, performanceText, unitName, weight } from '../format.js';
 import { addDays } from '../model.js';
 import { consistency, metricsFor, muscleSets, series, setE1rm } from '../progress.js';
 
@@ -36,13 +36,15 @@ function consistencyCard() {
   const c = consistency(store.sessions, { goal: store.weeklyGoal, first: store.weekFirst, today: store.today, weeks: 12 });
   return h('section', { class: 'card pad' },
     h('div', { class: 'streak' }, h('span', { class: 'streak-number' }, num(c.streak)),
-      h('div', {}, h('h2', {}, c.streak === 1 ? 'أسبوع ملتزم' : 'أسابيع ملتزم ورا بعض'), h('p', {}, `الأسبوع ده: ${num(c.thisWeek)} من ${num(c.goal)}`))),
+      h('div', {}, h('h2', {}, streakText(c.streak)), h('p', {}, `الأسبوع ده: ${num(c.thisWeek)} من ${num(c.goal)}`))),
     weekBlocks(c));
 }
 
+const streakText = n => n === 0 ? 'كمّل أسبوع وابدأ سلسلتك' : n === 1 ? 'أسبوع كامل' : `${n === 2 ? 'أسبوعين' : n <= 10 ? 'أسابيع' : 'أسبوع'} ورا بعض`;
+
 function exerciseList(all, showAll) {
   const { store } = app, list = [...store.index].map(([id, history]) => ({ ex: store.exercise(id), history })).filter(({ ex }) => !ex.fixed)
-    .sort((a, b) => b.history[0].start - a.history[0].start || b.history.length - a.history.length);
+    .sort((a, b) => b.ex.main - a.ex.main || b.history.length - a.history.length);
   if (!list.length) return null;
   const shown = all ? list : list.slice(0, 6);
   return section('التمارين', h('div', { class: 'card list' }, shown.map(({ ex, history }) => {
@@ -64,7 +66,7 @@ function muscleCard() {
     h('p', { class: 'hint key' }, h('i', { class: 'key-mark' }), 'العلامة هي متوسطك في آخر 4 أسابيع. العضلة المساعدة بتتحسب نص جولة.'.replace('4', num(4)))));
 }
 
-export function logBodyweight(date) {
+function logBodyweight(date) {
   const { store } = app, unit = store.settings.unit;
   openKeypad({
     title: date ? `وزنك ${dateText(date)}` : 'وزنك النهارده', fields: [bodyField(unit)], values: { kg: store.bodyLog.find(b => b.date === date)?.kg ?? store.bodyweight }, doneText: 'سجّل الوزن',
@@ -82,7 +84,7 @@ function bodyCard() {
     points.length ? lineChart({ points: points.map(p => ({ ...p, value: Number(unit === 'lb' ? p.value / 0.45359237 : p.value) })), label: 'وزن الجسم', height: 150, format: v => isolate(`${num(Math.round(v * 10) / 10)} ${unitName(unit)}`) })
       : h('p', { class: 'hint' }, 'سجّل وزنك مرة كل أسبوع. بيه بنحسب قوتك في العقلة والمتوازي والضغط.'),
     h('div', { class: 'pair' }, button({ class: 'big quiet', icon: 'plus', text: 'سجّل وزنك', onclick: () => logBodyweight() }),
-      points.length > 0 && button({ class: 'big quiet', icon: 'list', text: 'كل القياسات', onclick: openBodyLog }))));
+      points.length > 0 && button({ class: 'big quiet', icon: 'list', text: 'القياسات', onclick: openBodyLog }))));
 }
 
 function openBodyLog() {
@@ -122,7 +124,7 @@ export function openExercise(id) {
         ex.kind !== 'weight' && ex.kind !== 'time' && !store.bodyweight && h('p', { class: 'hint' }, 'سجّل وزن جسمك في صفحة التقدم عشان نحسب لك أقصى وزن تقديري.'),
         bests(ex, history),
         section('كل المرات', h('div', { class: 'card list' }, history.slice(0, more ? undefined : 8).map(p => row({
-          title: h('span', { class: 'past-sets' }, p.sets.map(set => h('bdi', {}, setText(ex, set)))), detail: dateText(p.date), onclick: () => openSession(p.sessionId),
+          title: performanceText(ex, p.sets), detail: dateText(p.date), onclick: () => openSession(p.sessionId),
         }))), history.length > 8 && !more && button({ class: 'text-btn', text: `كل المرات (${num(history.length)})`, onclick: () => { more = true; page.refresh(); } })),
       ];
     },
@@ -136,10 +138,10 @@ function bests(ex, history) {
   else {
     cells.push(stat(num(top(sets, s => s.set.reps ?? 0).set.reps ?? 0), 'أكتر تكرارات'));
     const best = Math.max(0, ...sets.map(s => setE1rm(ex, s.set, s.bw) ?? 0));
-    if (best) cells.push(stat(weight(best, ex.unit), 'أقصى تقديري'));
+    if (best) cells.push(stat(weightNumber(best, ex.unit), 'أقصى تقديري', unitName(ex.unit)));
   }
   const loaded = sets.filter(s => s.set.kg > 0);
-  if (loaded.length && ex.kind !== 'assist') cells.push(stat(weight(top(loaded, s => s.set.kg).set.kg, ex.unit), 'أعلى وزن'));
+  if (loaded.length && ex.kind !== 'assist') cells.push(stat(weightNumber(top(loaded, s => s.set.kg).set.kg, ex.unit), 'أعلى وزن', unitName(ex.unit)));
   cells.push(stat(num(history.length), 'مرة'));
   return h('div', { class: 'stats' }, cells.slice(0, 3));
 }

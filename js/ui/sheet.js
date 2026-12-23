@@ -1,5 +1,5 @@
 // Bottom sheets, questions and the undo message.
-import { animate, button, fill, h, icon } from './dom.js';
+import { animate, button, fill, h, icon, keepFocus } from './dom.js';
 import { closeLayer, pushLayer } from './nav.js';
 
 let sheetsHost = null, toastHost = null;
@@ -21,14 +21,14 @@ export function openSheet({ title, body, footer, className = '', onClose, before
   const sheet = {
     el: root, panel,
     close: () => closeLayer(layer),
-    refresh() {
+    refresh: () => keepFocus(panel, () => {
       const top = content.scrollTop;
       fill(content, body(sheet));
       const buttons = [footer?.(sheet)].flat().filter(Boolean);
       foot.hidden = !buttons.length;
       fill(foot, buttons);
       content.scrollTop = top;
-    },
+    }),
   };
   const layer = pushLayer({
     el: root, sheet: true, beforeBack,
