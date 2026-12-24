@@ -1,60 +1,103 @@
 <div align="center">
 
-<img src="icons/icon-192.png" alt="Poco Workout icon" width="96" height="96">
+<img src="icons/icon-192.png" alt="تماريني" width="96" height="96">
 
-# Poco Workout Tracker
+# تماريني · Poco Workout Tracker
 
-**An Arabic-first, offline-ready workout tracker for clean 10-rep strength training.**
+**سجّل تمرينك في الجيم بدوسة واحدة، من غير نت.**
 
-**متتبع تمارين عربي أولاً لبناء القوة البدنية بتكرارات نظيفة ومتقنة.**
-
-![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
-![Vanilla JS](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
-![Python](https://img.shields.io/badge/server-Python%203-3776AB?logo=python&logoColor=white)
-![RTL](https://img.shields.io/badge/UI-Arabic%20%2F%20RTL-00BFA5)
-![Offline](https://img.shields.io/badge/data-local%20only-00C853)
+An Arabic workout tracker for the phone. One tap per set, works in airplane mode, your data stays yours.
 
 </div>
 
-## Screenshots
-
-| Today's workout | Progress chart |
-|:---:|:---:|
-| <img src="docs/images/desktop-today.png" alt="Today view" width="100%"> | <img src="docs/images/desktop-progress.png" alt="Progress view" width="100%"> |
-| Weekly rhythm, day selector, session goal and warm-up | Streak, totals and per-exercise rep curve toward the 10-rep target |
-| **Workout history** | **Weekly plan** |
-| <img src="docs/images/desktop-history.png" alt="History view" width="100%"> | <img src="docs/images/desktop-plan.png" alt="Plan view" width="100%"> |
-| Every completed session with sets, reps and load | Editable 7-day split of hard, recovery and rest days |
-
-<div align="center">
-
-| Mobile: today | Mobile: logging sets | Mobile: progress |
+| ابدأ | سجّل الجولة | ارتاح |
 |:---:|:---:|:---:|
-| <img src="docs/images/mobile-today.png" alt="Mobile today" width="240"> | <img src="docs/images/mobile-sets.png" alt="Mobile set logging" width="240"> | <img src="docs/images/mobile-progress.png" alt="Mobile progress" width="240"> |
+| <img src="docs/images/home.png" alt="الشاشة الرئيسية: تمرين النهارده" width="240"> | <img src="docs/images/gym.png" alt="تسجيل الجولات" width="240"> | <img src="docs/images/rest.png" alt="عدّاد الراحة والجولة الجاية" width="240"> |
+| **الأقراص** | **السجل** | **التقدم** |
+| <img src="docs/images/plates.png" alt="حاسبة الأقراص وجولات الإحماء" width="240"> | <img src="docs/images/history.png" alt="سجل التمارين بالشهر" width="240"> | <img src="docs/images/progress.png" alt="رسم تطور التمرين" width="240"> |
 
-<sub>Screenshots use generated demo data.</sub>
+<sub>الصور ببيانات تجريبية. Screenshots use made-up data.</sub>
 
-</div>
+## بالعربي
 
-## Features
+### بيعمل إيه؟
 
-| | Feature | |
-|:---:|---|---|
-| 🏋️ | **Set logging** | Load, reps stepper, RIR and one-tap completion per set |
-| ⏱️ | **Rest & warm-up timers** | Auto rest countdown with ±15s/+30s and timed warm-up drills |
-| 🔄 | **Weekly rhythm** | Hard / recovery / light / rest days laid out at a glance |
-| 📈 | **Progressive overload** | Streak, total reps and per-exercise progression chart |
-| 🕒 | **History** | Previous-session hints shown next to each exercise |
-| ✏️ | **Plan editor** | Add, edit or reset exercises for any day |
-| 💾 | **Local auto-save** | Saves to `workout_progress.json` plus a Markdown log; JSON export/import |
-| 📱 | **Installable PWA** | Works on your phone over local Wi-Fi, with offline caching |
+- **الجولة بدوسة واحدة.** الوزن والتكرارات مكتوبين من المرة اللي فاتت ومن هدف النهارده، وتقدر تغيّرهم بزراير كبيرة.
+- **الراحة بتبدأ لوحدها،** وبترن في ميعادها حتى لو الشاشة مقفولة أو وانت على سبوتيفاي.
+- **بيقولك تزود إمتى،** وبيكتبلك السبب في سطر واحد.
+- بدّل التمرين، سوبر سيت، ملاحظات، حاسبة أقراص، وجولات إحماء مقترحة.
+- سجل بالشهر تقدر تعدّله، ورسوم لتطور كل تمرين، وجولات كل عضلة في الأسبوع، ووزن جسمك.
+- كل حاجة بتتحفظ على الموبايل مع كل دوسة. لو التطبيق اتقفل هتكمّل من نفس المكان.
 
-## Run
+### 1. شغّل صفحة التطبيق (مرة واحدة بس)
 
-Run `start_app.bat`, then open the local URL it prints. The application stores progress in `workout_progress.json`; this personal history is deliberately excluded from version control.
+1. افتح المشروع ده على GitHub، وادخل **Settings** ثم **Pages**.
+2. عند **Source** اختار **GitHub Actions**.
+3. افتح **Actions**، اختار **Publish**، ودوس **Run workflow**.
+4. بعد دقيقة أو اتنين هتلاقي عنوان التطبيق مكتوب في صفحة **Pages**. شكله كده: `https://nanoxlr8.github.io/poco-workout-tracker/`
 
-## Files
+### 2. ثبّته على الموبايل
 
-- `index.html`, `app.js`, and `styles.css` provide the application interface.
-- `serve.py` starts the local server.
-- `manifest.json` and `sw.js` support the installable web application.
+1. افتح العنوان ده في **Chrome** على الموبايل وانت على النت.
+2. من قايمة النقط التلاتة اختار **إضافة إلى الشاشة الرئيسية**، وبعدها **تثبيت**.
+3. افتح التطبيق من الأيقونة، وادخل **الإعدادات**. لما تلاقي مكتوب "جاهز يشتغل من غير نت" يبقى خلاص، جرّبه على وضع الطيران.
+
+### 3. ظبط الموبايل عشان التنبيه يرن (HyperOS)
+
+1. في التطبيق: **الإعدادات** ثم **فعّل تنبيه نهاية الراحة**، ووافق.
+2. في الموبايل، دوس مطوّل على أيقونة التطبيق وافتح **معلومات التطبيق**. من **توفير البطارية** اختار **بدون قيود**. اعمل نفس الحاجة لتطبيق **Chrome**.
+3. من **الإشعارات** في نفس الصفحة، اسمح بالإشعارات على شاشة القفل وبالصوت.
+4. ارجع للتطبيق ودوس **جرّب التنبيه والشاشة مقفولة**، واقفل الشاشة، واستنى دقيقة ونص.
+
+لو التنبيه اتأخر، شغّل **وضع مضمون للتنبيه** من الإعدادات. بيستهلك بطارية أكتر شوية. أسماء القوايم ممكن تختلف حاجة بسيطة حسب نسخة النظام.
+
+### 4. نسخة تانية على الكمبيوتر (اختياري)
+
+1. نزّل المشروع على الكمبيوتر، وافتح `start_app.bat`. لو Python مش متثبّت هيقولك تجيبه منين.
+2. أول مرة هيسألك عن عنوان التطبيق، اكتب العنوان بتاع الخطوة 1.
+3. صوّر المربع اللي هيظهر بكاميرا الموبايل، والموبايل على نفس الواي فاي، ووافق على الربط.
+
+بعد كده الموبايل بيبعت تمارينك لوحده كل ما الشباك ده يبقى مفتوح وانت في البيت. الربط بيضيف بس، عمره ما بيمسح تمارين من الكمبيوتر.
+
+### تمارينك القديمة
+
+لو كنت بتستخدم النسخة الأولى، تمارينك بتتنقل لوحدها. ولو عنوان التطبيق اتغيّر، من **الإعدادات** دوس **استورد نسخة** واختار ملف `workout_progress.json`، أو اربط الكمبيوتر وهي هتوصل.
+
+## In English
+
+**What it does.** Logs a set with one tap, starts the rest timer by itself and rings on a locked screen, suggests when to add weight and says why. It also has exercise swaps, supersets, notes, a plate calculator, warm-up sets, an editable history, progress charts, weekly sets per muscle and a body weight log. Everything is saved on the phone at every tap.
+
+**Turn the page on (once).** In this repository open **Settings > Pages** and set **Source** to **GitHub Actions**. Then open **Actions > Publish > Run workflow**. The address appears on the Pages screen a minute or two later. After that, every push to `main` tests and publishes the app.
+
+**Install it.** Open that address in Chrome on the phone while online, then menu > **Add to Home screen > Install**. When the app's settings say "جاهز يشتغل من غير نت", it works with no connection.
+
+**Make the alarm reliable on HyperOS.** Allow notifications, including on the lock screen. Open **App info** for the app and for Chrome and set **Battery saver** to **No restrictions**. Then run the 90 second alarm test in the app's settings with the screen locked.
+
+**Sync with a PC (optional).** Run `start_app.bat` (Python 3, nothing else to install) and scan the QR code with the phone on the same Wi-Fi. Syncing merges both sides and never removes workouts from the PC. Next to the app folder it keeps:
+
+| File | What it holds |
+|---|---|
+| `workout_progress.json` | All workouts |
+| `workout_log.md` | The same, readable |
+| `workout_backups/` | The last 30 daily copies, the original first-version file, overwritten edits and the pairing key. Keep this folder private |
+
+## For developers
+
+No dependencies and no build step.
+
+| Path | Purpose |
+|---|---|
+| `index.html`, `app.css`, `manifest.json`, `sw.js` | Page, look, install information, offline copy and the background rest alarm |
+| `app-files.json` | The files that are cached, served by the PC and published. Add new files here |
+| `js/ui/` | The screens: `app.js` starts them, `gym.js` is the workout screen |
+| `js/model.js`, `js/library.js`, `js/format.js` | Data model, first-version migration, merging, exercises, Arabic texts |
+| `js/progress.js`, `js/workout.js` | Training logic and the workout in progress, as pure functions |
+| `js/store.js`, `js/sync.js`, `js/timer.js`, `js/pwa.js`, `js/main.js` | Storage, PC sync and backups, timers, updates, start-up |
+| `server/` | Home sync server, Python standard library only |
+
+```
+npm test              # logic, storage and sync against the real server
+npm run test:server   # the server on its own
+npm run test:browser  # the app in Chromium, needs playwright
+xvfb-run -a node tests/browser/freeze.js   # 150 s rest while the page is frozen
+```
