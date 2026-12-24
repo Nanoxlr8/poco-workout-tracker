@@ -83,13 +83,13 @@ export const notice = ({ icon: name, title, text, actions = [], class: cls = '' 
     h('div', { class: 'notice-main' }, h('strong', {}, title), text && h('p', {}, text),
       actions.length ? h('div', { class: 'notice-actions' }, actions) : null));
 
-export const textField = ({ label, value, placeholder, oninput, multiline, max = 80 }) => {
+export const textField = ({ label, value, placeholder, oninput, multiline, max = 80, hideLabel }) => {
   const input = h(multiline ? 'textarea' : 'input', {
     class: 'field-input', value: value ?? '', placeholder, maxlength: max, rows: multiline ? 4 : null,
     ...(!multiline && { type: 'text', enterkeyhint: 'done', autocomplete: 'off' }), oninput: event => oninput(event.target.value),
     onkeydown: event => { if (!multiline && event.key === 'Enter') event.target.blur(); },
   });
-  return h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input);
+  return h('label', { class: 'field' }, h('span', { class: hideLabel ? 'sr' : 'field-label' }, label), input);
 };
 
 // ---------- the numbers of a set ----------

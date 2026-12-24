@@ -42,7 +42,7 @@ export function editNote({ title, value, placeholder, onsave, wait = 0 }) {
   return openSheet({
     title, onClose: flush,
     body: () => textField({
-      label: title, value, placeholder, multiline: true, max: 500,
+      label: title, hideLabel: true, value, placeholder, multiline: true, max: 500,
       oninput(next) { text = next; clearTimeout(timer); timer = setTimeout(flush, wait); },
     }),
     footer: sheet => button({ class: 'big accent', text: 'تمام', onclick: () => sheet.close() }),

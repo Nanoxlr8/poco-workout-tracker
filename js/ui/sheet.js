@@ -35,6 +35,7 @@ export function openSheet({ title, body, footer, className = '', onClose }) {
     onClose() {
       onClose?.();
       root.inert = true;
+      placeToast();
       animate(scrim, [{ opacity: 1 }, { opacity: 0 }], 180);
       animate(panel, [{ transform: getComputedStyle(panel).transform }, { transform: 'translateY(100%)' }], 200, { fill: 'forwards' }).then(() => root.remove());
       if (before?.isConnected) before.focus({ preventScroll: true });
@@ -42,6 +43,7 @@ export function openSheet({ title, body, footer, className = '', onClose }) {
   });
   sheet.refresh();
   sheetsHost.append(root);
+  placeToast();
   animate(scrim, [{ opacity: 0 }, { opacity: 1 }], 200);
   animate(panel, [{ transform: 'translateY(60%)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], 260);
   panel.focus({ preventScroll: true });
@@ -85,17 +87,24 @@ export function ask({ title, text, choices }) {
 }
 
 let toastTimer = null;
+/** Keep the message just above whatever fills the bottom of the screen, so it never covers a key or the main button. */
+function placeToast() {
+  if (!toastHost.firstChild) return;
+  const panel = [...sheetsHost.querySelectorAll('.sheet:not([inert]) .sheet-panel')].pop();
+  const above = panel?.offsetTop; // unlike its box, this ignores the slide-in
+  const bars = [...document.querySelectorAll('.tabbar, .panel, .view-footer, .sheet-foot')].filter(bar => bar.offsetHeight && !bar.closest('[inert]'));
+  const edge = above > 80 ? above : Math.min(innerHeight, ...bars.map(bar => bar.getBoundingClientRect().top).filter(top => top > innerHeight * 0.35));
+  toastHost.style.setProperty('--toast-bottom', `${innerHeight - edge + 12}px`);
+}
+
 /** A short message; with `undo` it stays six seconds and offers to take the action back. */
 export function toast(text, { undo, icon: name = undo ? null : 'check' } = {}) {
   clearTimeout(toastTimer);
   const hide = () => { clearTimeout(toastTimer); fill(toastHost); };
   const el = h('div', { class: 'toast' }, name && icon(name, 20), h('span', { class: 'toast-text' }, text),
     undo && button({ class: 'toast-btn', icon: 'undo', text: 'تراجع', onclick: () => { hide(); undo(); } }));
-  // Sit just above whatever fills the bottom of the screen, never on top of the main button.
-  const bars = [...document.querySelectorAll('.tabbar, .panel, .view-footer, .sheet-foot')].filter(bar => bar.offsetHeight && !bar.closest('[inert]'));
-  const edge = Math.min(innerHeight, ...bars.map(bar => bar.getBoundingClientRect().top).filter(top => top > innerHeight * 0.35));
-  toastHost.style.setProperty('--toast-bottom', `${innerHeight - edge + 12}px`);
   fill(toastHost, el);
+  placeToast();
   animate(el, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
   toastTimer = setTimeout(hide, undo ? 6000 : 2600);
 }

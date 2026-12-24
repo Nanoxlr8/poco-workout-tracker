@@ -407,9 +407,9 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 
 .month-bar { display: flex; align-items: center; justify-content: space-between; }
 .month-name { display: inline-flex; align-items: center; gap: .4rem; min-height: 48px; font-size: 1.125rem; font-weight: 700; }
-.calendar { display: grid; grid-template-columns: repeat(7, 1fr); padding: .75rem .5rem; row-gap: 2px; justify-items: center; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: .75rem min(.5rem, max(0px, (100% - 336px) / 2)); row-gap: 2px; justify-items: center; }
 .weekday { font-size: .8125rem; font-weight: 600; color: var(--faint); padding-bottom: .25rem; }
-.day { position: relative; display: grid; place-items: center; width: 48px; max-width: 100%; height: 48px; font-weight: 600; z-index: 0; color: var(--soft); text-align: center; }
+.day { position: relative; display: grid; place-items: center; width: 48px; height: 48px; font-weight: 600; z-index: 0; color: var(--soft); text-align: center; }
 .day::before { content: ""; position: absolute; width: 40px; height: 40px; border-radius: 50%; z-index: -1; }
 .day.today { color: var(--text); }
 .day.today::before { box-shadow: inset 0 0 0 2px var(--text); }

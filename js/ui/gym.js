@@ -121,6 +121,7 @@ function createGym() {
     const { records } = lastSet(now()) ?? { records: [] };
     app.feedback.play(records.length ? 'record' : 'set');
     if (!result.rest) toast(records.length ? recordText(ex, records[0]) : `اتسجلت: ${setText(ex, result.set)}`, { undo: () => undo(item.id, result.set.id) });
+    else hideToast(); // the rest view has its own undo
   }
   const undo = (itemId, setId) => { if (now()) { hold(); save(W.removeSet(now(), itemId, setId)); } };
 

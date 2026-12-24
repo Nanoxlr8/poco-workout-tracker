@@ -54,12 +54,12 @@ export function openKeypad({ title, fields, values, start = 0, onchange, ondone,
   fill(done, h('span', { class: 'btn-text' }));
   done.addEventListener('click', finish);
   const change = patch => { current = { ...current, ...patch }; onchange?.({ ...current }); };
+  draw();
   const sheet = openSheet({ title, className: 'keypad', body: () => [cells, keys, extra?.(current, change)], footer: () => done });
   sheet.panel.addEventListener('keydown', event => {
     const key = event.key === 'Backspace' ? 'back' : event.key === ',' ? '.' : event.key;
     if (/^[0-9.]$|^back$/.test(key)) { event.preventDefault(); press(key); }
     if (event.key === 'Enter' && !event.target.closest('button')) { event.preventDefault(); finish(); }
   });
-  draw();
   return sheet;
 }

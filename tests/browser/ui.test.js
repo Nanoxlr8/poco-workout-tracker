@@ -244,6 +244,19 @@ test('own number pad: decimals, no system keyboard, and typing is saved key by k
   await page.context().close();
 });
 
+test('the undo message never covers the number pad', async () => {
+  const page = await open();
+  await tap(page, 'ابدأ التمرين');
+  await settle(page);
+  await tap(page, 'تخطّي');
+  await settle(page);
+  await page.locator('.value').first().click();
+  await settle(page);
+  assert.ok(await page.locator('.toast').isVisible());
+  for (const key of await page.locator('.pad-key:enabled').all()) await key.click({ trial: true, timeout: 1000 });
+  await page.context().close();
+});
+
 test('today-only changes: swap, superset and reorder leave the program alone', async () => {
   const page = await open(), program = () => inApp(page, 'app => JSON.stringify(app.store.program)'), before = await program();
   const names = () => inApp(page, 'app => app.store.active.items.map(it => it.exId)');
