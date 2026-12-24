@@ -34,7 +34,7 @@ An Arabic workout tracker for the phone. One tap per set, works in airplane mode
 1. افتح المشروع ده على GitHub، وادخل **Settings** ثم **Pages**.
 2. عند **Source** اختار **GitHub Actions**.
 3. افتح **Actions**، اختار **Publish**، ودوس **Run workflow**.
-4. بعد دقيقة أو اتنين هتلاقي عنوان التطبيق مكتوب في صفحة **Pages**. شكله كده: `https://NAME.github.io/poco-workout-tracker/`
+4. بعد دقيقة أو اتنين هتلاقي عنوان التطبيق مكتوب في صفحة **Pages**. شكله كده: `https://nanoxlr8.github.io/poco-workout-tracker/`
 
 ### 2. ثبّته على الموبايل
 
