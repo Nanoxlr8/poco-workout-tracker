@@ -11,7 +11,7 @@ import { openSummary } from './summary.js';
 import { openExercise } from './progress.js';
 import { app } from './app-state.js';
 import * as W from '../workout.js';
-import { WORDS, clock, count, num, plainText, setText, sets as setsText, signed } from '../format.js';
+import { WORDS, clock, count, nextStep, num, plainText, setText, sets as setsText, signed } from '../format.js';
 import { detectRecords, recordText, workingSets } from '../progress.js';
 import { alertStatus, requestAlerts } from '../timer.js';
 
@@ -123,7 +123,7 @@ function createGym() {
     if (!result.rest) toast(records.length ? recordText(ex, records[0]) : `اتسجلت: ${setText(ex, result.set)}`, { undo: () => undo(item.id, result.set.id) });
     else hideToast(); // the rest view has its own undo
   }
-  const undo = (itemId, setId) => { if (now()) { hold(); save(W.removeSet(now(), itemId, setId)); } };
+  const undo = (itemId, setId) => { if (now()) { hold(); save(W.undoSet(now(), itemId, setId)); } };
 
   function startWork(item, sec, kind) {
     if (!free()) return;
@@ -133,10 +133,12 @@ function createGym() {
   }
   function endWork(keep) {
     if (!free()) return;
-    const sec = W.workSeconds(now());
-    if (!keep || !sec) { hold(); save({ ...now(), work: null }); return; }
+    if (keep && W.workSeconds(now())) recordWork();
+    else { hold(); save({ ...now(), work: null }); }
+  }
+  function recordWork() {
     const item = W.itemOf(now(), now().work.itemId);
-    record(item, { ...W.prefill(now(), item.id), sec });
+    record(item, { ...W.prefill(now(), item.id), sec: W.workSeconds(now()) });
   }
 
   // ---------- drawing ----------
@@ -217,7 +219,7 @@ function createGym() {
   function valueRow(item, field) {
     const read = () => field.show(W.prefill(now(), item.id)[field.key]);
     const move = by => {
-      const before = read() ?? 0, next = Math.min(field.max, Math.max(0, Math.round((before + by) * 100) / 100));
+      const before = read() ?? 0, next = Math.min(field.max, nextStep(before, by));
       if (next === before && read() !== null) return;
       app.feedback.play('tap');
       draft(item.id, { [field.key]: field.store(next) });
@@ -309,9 +311,9 @@ function createGym() {
     });
   }
 
-  function drawWork(active, here) {
-    const item = W.itemOf(active, active.work.itemId), ex = app.store.exercise(item.exId);
-    fill(stage, h('div', { class: 'ex-head center' }, h('h1', { class: 'ex-name' }, ex.ar), h('span', { class: 'ex-en' }, `الجولة ${num(here.setIndex + 1)} من ${num(item.goal.sets)}${here.values.kg ? ` · ${setText(ex, { kg: here.values.kg })}` : ''}`)), ring.el);
+  function drawWork(active) {
+    const item = W.itemOf(active, active.work.itemId), ex = app.store.exercise(item.exId), { kg } = W.prefill(active, item.id);
+    fill(stage, h('div', { class: 'ex-head center' }, h('h1', { class: 'ex-name' }, ex.ar), h('span', { class: 'ex-en' }, `الجولة ${num(W.doneSets(item) + 1)} من ${num(Math.max(item.goal.sets, W.doneSets(item) + 1))}${kg ? ` · ${setText(ex, { kg })}` : ''}`)), ring.el);
     fill(panel, button({ class: 'huge accent', icon: 'check', text: 'خلّصت', onclick: () => endWork(true) }),
       button({ class: 'big quiet', text: 'الغي المؤقت', onclick: () => endWork(false) }));
   }
@@ -357,7 +359,7 @@ function createGym() {
     const { item, values } = here();
     openPlates({
       ex: app.store.exercise(item.exId), kg: values.kg,
-      onwarm: set => { const result = W.completeSet(now(), item.id, set); save({ ...result.active, draft: now().draft }); app.feedback.play('set'); },
+      onwarm: set => { const result = W.completeSet(now(), item.id, set); save({ ...result.active, draft: now().draft }); hideToast(); app.feedback.play('set'); },
     });
   };
 
@@ -451,6 +453,7 @@ function createGym() {
 
   function finish() {
     if (!free() || !now()) return;
+    if (W.workSeconds(now())) recordWork(); // he walked and pressed this instead of "خلّصت"
     if (!W.totalDone(now())) {
       ask({ title: 'لسه مسجلتش أي جولة', text: 'تكمّل التمرين ولا تلغيه؟', choices: [{ text: 'كمّل التمرين', class: 'accent' }, { text: 'الغي التمرينة', icon: 'trash', run: throwAway }] });
       return;

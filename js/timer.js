@@ -51,7 +51,7 @@ export function createFeedback(store, win = globalThis) {
         tone.stop(at + length);
       }
     },
-    /** Optional "وضع مضمون": a tone too quiet to hear keeps Chrome from freezing the hidden page. */
+    /** A tone too quiet to hear keeps Chrome from freezing the hidden page. */
     keepAlive(on) {
       if (on && !hum) {
         unlock();
@@ -148,7 +148,8 @@ export function createTimer(store, feedback, { win = globalThis, now = Date.now,
     clearTimeout(tick);
     const due = deadline(), t = now(), key = due ? `${due.kind}${due.at}` : '';
     if (key !== armed) { armed = key; arm(); }
-    feedback.keepAlive(store.settings.keepAlive && !!due && due.at > t);
+    // A walk is longer than the worker may wait, so the page has to stay awake until it can hand over.
+    feedback.keepAlive(!!due && due.at - t > (store.settings.keepAlive ? 0 : WORKER_LIMIT));
     if (due && t >= due.at && rung !== key) {
       rung = key;
       const visible = doc.visibilityState === 'visible';

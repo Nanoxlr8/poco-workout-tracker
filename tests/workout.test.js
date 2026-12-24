@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../js/workout.js';
 import { normalizeActive } from '../js/model.js';
+import { createTimer } from '../js/timer.js';
 import { set, testStore } from './helpers.js';
 
 const start = async (dayId = 'monday') => {
@@ -120,4 +121,41 @@ test('a finished set, its effort and the notes can be changed during the workout
   active = W.toggleWarmup(active, 'monday-w1');
   assert.deepEqual([active.items[0].note, active.note, active.warm], ['كتف شمال', 'يوم حلو', { 'monday-w1': true }]);
   assert.equal(W.goTo(active, 99).itemIdx, 4);
+});
+
+test('undo brings back the numbers; a drop set does not lower the next set', async () => {
+  const { store } = await testStore(), base = W.addExercise(W.startWorkout(null, store.context()), 'bench-press', store.context());
+  const id = base.items[0].id, one = W.completeSet(base, id, { kg: 62.5, reps: 7 });
+  const back = W.undoSet(one.active, id, one.set.id);
+  assert.deepEqual([W.totalDone(back), back.restEndsAt, W.prefill(back, id).kg, W.prefill(back, id).reps], [0, null, 62.5, 7]);
+  assert.equal(W.undoSet(back, id, 'gone'), back);
+  const drop = W.completeSet(one.active, id, { kg: 40, reps: 12, tag: 'drop' }).active;
+  assert.equal(W.prefill(drop, id).kg, 62.5);
+});
+
+test('adding or skipping another exercise does not stop a running timer', async () => {
+  const { store, clock } = await testStore();
+  let active = W.addExercise(W.startWorkout(null, store.context()), 'walk', store.context());
+  const walk = active.items[0].id;
+  active = W.addExercise(W.startWork(active, walk, 1200, { now: clock.now }), 'dip', store.context());
+  assert.equal(active.work.itemId, walk);
+  assert.equal(W.skipExercise(active, active.items[1].id).work.itemId, walk);
+  assert.equal(W.skipExercise(active, walk).work, null);
+});
+
+test('a walk keeps the page awake until the worker can take the alarm; a normal rest does not need it', async () => {
+  const { store, clock } = await testStore(), awake = [], posted = [];
+  const win = { document: { visibilityState: 'visible', addEventListener() {} } };
+  const timer = createTimer(store, { play() {}, keepAlive: on => awake.push(on) }, { win, now: () => clock.now, post: m => posted.push(m.t) });
+  store.start(null);
+  store.setActive(W.addExercise(store.active, 'walk', store.context()));
+  store.setActive(W.startWork(store.active, store.active.items[0].id, 1200, { now: clock.now }));
+  assert.deepEqual([awake.at(-1), posted.at(-1)], [true, 'cancel']);
+  clock.now += 1000e3;
+  store.saveSettings({ sound: false }); // any change redraws the timer
+  assert.equal(awake.at(-1), false);
+  timer.startRest(150);
+  store.setActive({ ...store.active, work: null });
+  assert.deepEqual([awake.at(-1), posted.at(-1)], [false, 'rest']);
+  store.discard();
 });

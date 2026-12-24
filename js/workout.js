@@ -39,10 +39,11 @@ export function startWorkout(day, context, { now = Date.now(), bw = null } = {})
 
 /** Values the set panel shows: what he typed, else his last set today, else the target. */
 export function prefill(active, itemId) {
-  const item = itemOf(active, itemId), n = doneSets(item);
-  const target = item.targets[Math.min(n, item.targets.length - 1)] ?? { kg: null, reps: item.goal.max, sec: null };
-  const before = item.sets.filter(s => s.tag !== 'warm').at(-1);
-  const planned = item.targets[Math.min(n - 1, item.targets.length - 1)];
+  const item = itemOf(active, itemId), counted = item.sets.filter(s => s.tag !== 'warm');
+  const planFor = i => item.targets[Math.min(i, item.targets.length - 1)];
+  const target = planFor(counted.length) ?? { kg: null, reps: item.goal.max, sec: null };
+  // A drop set is lighter on purpose, so it says nothing about the next one.
+  const last = counted.findLastIndex(s => s.tag !== 'drop'), before = counted[last], planned = planFor(last);
   const changedLoad = before && planned && (before.kg ?? 0) !== (planned.kg ?? 0);
   const draft = active.draft?.itemId === itemId ? active.draft : {};
   return {
@@ -111,10 +112,16 @@ export function editSet(active, itemId, setId, values) {
   }));
 }
 
-/** Remove a finished set; also the undo of completeSet (go back to that exercise, stop the rest). */
+/** Remove a finished set. */
 export function removeSet(active, itemId, setId) {
   const next = replaceItem(active, itemId, it => ({ sets: it.sets.filter(s => s.id !== setId) }));
   return { ...clearRest(next), itemIdx: next.items.findIndex(it => it.id === itemId) };
+}
+
+/** The undo of completeSet: back to that exercise with the same numbers ready, and no rest. */
+export function undoSet(active, itemId, setId) {
+  const { kg, reps, sec } = itemOf(active, itemId).sets.find(s => s.id === setId) ?? {};
+  return kg === undefined ? active : setDraft(removeSet(active, itemId, setId), itemId, { kg, reps, sec });
 }
 
 /** Change how many sets are planned today; never below what is already done. */
@@ -144,10 +151,10 @@ export function defaultGoal(ex) {
   return { sets: 3, min: ex.main ? 6 : 8, max: ex.main ? 10 : 12, rest: ex.main ? 150 : 90 };
 }
 
-/** Add an exercise for today and go to it. `goal` overrides the starting targets. */
+/** Add an exercise for today and go to it; a timer that is running goes on. `goal` overrides the starting targets. */
 export function addExercise(active, exId, context, goal = {}) {
   const item = buildItem({ ...defaultGoal(context.exercise(exId)), ...goal, exId }, context);
-  return { ...active, items: [...active.items, item], itemIdx: active.items.length, draft: null, work: null };
+  return { ...active, items: [...active.items, item], itemIdx: active.items.length, draft: null };
 }
 
 /** Skip an exercise (or bring it back) and move to the next unfinished one. */
@@ -155,7 +162,7 @@ export function skipExercise(active, itemId, skipped = true) {
   const next = replaceItem(active, itemId, () => ({ skipped }));
   const index = next.items.findIndex(it => it.id === itemId);
   const to = skipped ? nextUnfinished(next, index) : index;
-  return { ...next, itemIdx: to === -1 ? index : to, draft: null, work: null };
+  return { ...next, itemIdx: to === -1 ? index : to, draft: null, work: active.work?.itemId === itemId ? null : active.work };
 }
 
 /** Move an exercise to another position; the current exercise stays current. */

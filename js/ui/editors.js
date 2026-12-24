@@ -3,6 +3,7 @@ import { button, h } from './dom.js';
 import { openKeypad } from './keypad.js';
 import { openSheet } from './sheet.js';
 import { chips, fieldsFor, stepper, textField } from './parts.js';
+import { usualStep } from '../library.js';
 import { num, signed, unitName } from '../format.js';
 import { app } from './app-state.js';
 
@@ -59,7 +60,7 @@ export const editExercise = ex => openSheet({
       now.kind !== 'cardio' && now.load && [
         h('div', { class: 'labelled' }, h('span', {}, 'وحدة الوزن'), chips({
           label: 'وحدة الوزن', class: 'even', value: now.unit, options: [['kg', 'كيلو'], ['lb', 'رطل']],
-          onpick: unit => { save({ unit, step: unit === 'lb' ? 5 : 2.5 }); sheet.refresh(); },
+          onpick: unit => { save({ unit, step: usualStep(ex.id, unit) }); sheet.refresh(); },
         })),
         stepper({ label: 'مقدار الزيادة', detail: 'أصغر زيادة موجودة في الجيم للتمرين ده', value: now.step, min: 0.5, max: steps, step: 0.5, format: v => `${num(v)} ${unitName(now.unit)}`, onchange: step => save({ step }) }),
       ],

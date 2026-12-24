@@ -61,6 +61,12 @@ function transact(db, table, mode, work, durability = 'default') {
   });
 }
 
+/** Records of `from` that `other` lacks or has in an older version. */
+function newerRecords(from, other) {
+  const seen = new Map(other.map(r => [r.id, r.u]));
+  return from.filter(r => !(seen.get(r.id) >= r.u));
+}
+
 const parseStored = text => {
   try {
     const value = JSON.parse(text);
@@ -196,11 +202,21 @@ export class Store {
   /** Where the data is: {saved, mirrored, error}. `saved` is false while anything is not written. */
   get health() { return { saved: !this.#failed.size, mirrored: !!this.#db, error: [...this.#failed.values()][0] ?? null }; }
 
-  /** Take over a newer value written by another tab. Wired to the window 'storage' event. */
+  /**
+   * Take over what another tab wrote. Wired to the window 'storage' event. Records are merged and
+   * the union written back, so two tabs that saved at the same moment do not erase each other.
+   */
   adopt(storageKey, text) {
     const key = storageKey?.startsWith(PREFIX) ? storageKey.slice(PREFIX.length) : null;
     const stored = key in KEYS ? parseStored(text) : null;
-    if (!stored || stored.rev <= this.#rev[key]) return;
+    if (!stored) return;
+    if (Array.isArray(this[key])) {
+      const theirs = this.#clean(KEYS[key], stored), newer = newerRecords(theirs, this[key]);
+      if (newer.length || newerRecords(this[key], theirs).length) this.#set({ [key]: mergeRecords(this[key], newer).list });
+      else this.#rev[key] = Math.max(this.#rev[key], stored.rev);
+      return;
+    }
+    if (stored.rev <= this.#rev[key]) return;
     this[key] = this.#clean(KEYS[key], stored);
     this.#rev[key] = stored.rev;
     this.#forget([key]);
@@ -433,12 +449,13 @@ export class Store {
 
   /**
    * Merge records received from the PC and store the new sync state in the same step. Replacing
-   * local records takes a snapshot first. `fresh` = these still have to be sent to the PC.
+   * local records takes a snapshot first; `syncState()` is asked only after it, because he may have
+   * finished a set or a workout meanwhile. `fresh` = these still have to be sent to the PC.
    */
-  async applyRemote(raw, sync, fresh = false) {
+  async applyRemote(raw, syncState = () => this.sync, fresh = false) {
     const { records } = normalizeRecords(raw);
     if (COLLECTIONS.some(name => this.#merged(records).replaced[name].length)) await this.snapshot('sync');
-    const { next, touched } = this.#merged(records);
+    const { next, touched } = this.#merged(records), sync = syncState();
     this.#set({ ...next, sync: fresh ? { ...sync, dirty: [...new Set([...(sync.dirty ?? []), ...touched])] } : sync });
     return touched.length;
   }

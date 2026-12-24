@@ -5,8 +5,8 @@ import {
   plannedPerWeek, platesFor, recordText, series, sessionSummary, sessionTotals, warmupRamp, weekStart,
 } from '../js/progress.js';
 import { addDays, normalizeSession } from '../js/model.js';
-import { defaultProgram, resolveExercise } from '../js/library.js';
-import { clock, count, dateText, setDigits, setText, WORDS } from '../js/format.js';
+import { defaultProgram, resolveExercise, usualStep } from '../js/library.js';
+import { clock, count, dateText, nextStep, setDigits, setText, WORDS } from '../js/format.js';
 import { set } from './helpers.js';
 
 const ex = id => resolveExercise(id);
@@ -240,4 +240,9 @@ test('texts follow the chosen digits', () => {
   assert.deepEqual([1, 2, 5, 12, 103].map(n => count(n, WORDS.set)), ['جولة واحدة', 'جولتين', '5 جولات', '12 جولة', '103 جولات']);
   assert.match(dateText('2026-12-21', new Date(2026, 11, 23)), /^الاثنين.? 21 ديسمبر$/);
   assert.match(dateText('2025-12-21', new Date(2026, 11, 23)), /2025/);
+});
+
+test('changing the unit moves weights and steps onto the grid of the new unit', () => {
+  assert.deepEqual([nextStep(44.1, 5), nextStep(44.1, -5), nextStep(45, 5), nextStep(20.41, 2.5), nextStep(22, 2.5), nextStep(1, -2.5)], [50, 40, 50, 22.5, 24.5, 0]);
+  assert.deepEqual([usualStep('lateral-raise', 'lb'), usualStep('lateral-raise', 'kg'), usualStep('bench-press', 'lb'), usualStep('leg-press', 'lb'), usualStep(null, 'kg')], [2.5, 1, 5, 20, 2.5]);
 });

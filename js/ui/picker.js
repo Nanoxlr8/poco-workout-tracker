@@ -2,7 +2,7 @@
 import { button, fill, h, icon } from './dom.js';
 import { openSheet } from './sheet.js';
 import { chips, empty, row, textField } from './parts.js';
-import { EQUIPMENT, KIND_NAMES, MUSCLES, alternatives } from '../library.js';
+import { EQUIPMENT, KIND_NAMES, MUSCLES, alternatives, usualStep } from '../library.js';
 import { fold } from '../model.js';
 import { app } from './app-state.js';
 
@@ -41,7 +41,7 @@ function createExercise(name, done) {
   const fields = { ar: name, en: '', kind: 'weight', equip: 'machine', primary: [], unit: app.store.settings.unit };
   const save = button({
     class: 'big accent', text: 'أضف التمرين', disabled: !name,
-    onclick: () => { const ex = app.store.saveExercise({ ...fields, step: fields.unit === 'lb' ? 5 : 2.5 }); if (ex) { sheet.close(); done(ex); } },
+    onclick: () => { const ex = app.store.saveExercise({ ...fields, step: usualStep(null, fields.unit) }); if (ex) { sheet.close(); done(ex); } },
   });
   const choice = (label, key, options) => h('div', { class: 'labelled' }, h('span', {}, label),
     chips({ label, class: 'wrap', value: key === 'primary' ? fields.primary[0] ?? null : fields[key], options, onpick: v => { fields[key] = key === 'primary' ? [v] : v; } }));

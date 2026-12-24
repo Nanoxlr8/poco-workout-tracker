@@ -27,6 +27,14 @@ export const KG_PER_LB = 0.45359237;
 export const toUnit = (kg, unit) => unit === 'lb' ? kg / KG_PER_LB : kg;
 export const fromUnit = (value, unit) =>
   Math.round((unit === 'lb' ? value * KG_PER_LB : value) * 1000) / 1000;
+/**
+ * One step up or down. A weight left over from the other unit (20 kg = 44.1 lb) lands on the grid
+ * of the new one, because no gym has a 49.1 lb dumbbell.
+ */
+export function nextStep(value, by) {
+  const next = value + by, step = Math.abs(by), odd = Math.abs(value * 4 - Math.round(value * 4)) > 0.02;
+  return Math.max(0, Math.round((odd ? Math.round(next / step) * step : next) * 100) / 100);
+}
 export const unitName = unit => unit === 'lb' ? 'رطل' : 'كجم';
 
 /** Weight number in the exercise's own unit, one decimal for lb and two for kg. */

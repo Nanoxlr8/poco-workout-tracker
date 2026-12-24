@@ -99,15 +99,17 @@ export function createSync(store, { win = globalThis, fetch = win.fetch?.bind(wi
     if (reply?.v !== VERSION || typeof reply.cursor !== 'string') return 'error';
 
     // Still to send: whatever did not fit, and whatever was edited while the request was running.
-    const latest = store.sync, queued = new Set(latest.dirty ?? []), dirty = [];
-    for (const name of COLLECTIONS) for (const r of name === 'programs' ? [store.program] : store[name]) {
-      const id = `${name}/${r.id}`;
-      if (sent.get(id) !== r.u && (!cursor || queued.has(id))) dirty.push(id);
-    }
-    // A PC that lost its file has a new identity: forget the cursor and send everything again.
-    const next = { ...latest, cursor: reply.reset ? null : reply.cursor, at: now(), dirty: reply.reset ? [] : dirty };
-    await store.applyRemote(reply.records, next);
-    if (reply.legacy) await store.applyRemote(migrateV1(v1Payload(reply.legacy), now()).records, store.sync, true);
+    const syncState = () => {
+      const latest = store.sync, queued = new Set(latest.dirty ?? []), dirty = [];
+      for (const name of COLLECTIONS) for (const r of name === 'programs' ? [store.program] : store[name]) {
+        const id = `${name}/${r.id}`;
+        if (sent.get(id) !== r.u && (!cursor || queued.has(id))) dirty.push(id);
+      }
+      // A PC that lost its file has a new identity: forget the cursor and send everything again.
+      return { ...latest, cursor: reply.reset ? null : reply.cursor, at: now(), dirty: reply.reset ? [] : dirty };
+    };
+    await store.applyRemote(reply.records, syncState);
+    if (reply.legacy) await store.applyRemote(migrateV1(v1Payload(reply.legacy), now()).records, undefined, true);
     return store.sync.cursor && !store.sync.dirty.length ? 'done' : 'more';
   }
 

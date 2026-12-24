@@ -14,6 +14,7 @@ import { addDays } from '../model.js';
 import { consistency, metricsFor, muscleSets, series, setE1rm } from '../progress.js';
 
 const METRICS = { e1rm: 'أقصى تقديري', load: 'أعلى وزن', reps: 'أكتر تكرارات', volume: 'الحجم', sec: 'أطول مدة' };
+const metricName = (ex, metric) => ex.kind === 'assist' && metric === 'load' ? 'أقل مساعدة' : METRICS[metric];
 const RANGES = [[90, `${num(3)} شهور`], [365, 'سنة'], [0, 'الكل']];
 
 export function progressView() {
@@ -50,7 +51,7 @@ function exerciseList(all, showAll) {
   return section('التمارين', h('div', { class: 'card list' }, shown.map(({ ex, history }) => {
     const recent = history.slice(0, 20), metric = metricsFor(ex, recent)[0], points = metric ? series(ex, recent, metric) : [];
     return row({
-      title: ex.ar, detail: points.length ? `${METRICS[metric]}: ${valueText(ex, metric)(points.at(-1).value)}` : null,
+      title: ex.ar, detail: points.length ? `${metricName(ex, metric)}: ${valueText(ex, metric)(points.at(-1).value)}` : null,
       end: [points.length > 0 && sparkline(points.map(p => p.value)), icon('forward', 18)], onclick: () => openExercise(ex.id),
     });
   })), list.length > shown.length && button({ class: 'text-btn', text: `كل التمارين (${num(list.length)})`, onclick: showAll }));
@@ -118,8 +119,8 @@ export function openExercise(id) {
       return [
         about,
         h('div', { class: 'card pad' },
-          metrics.length > 1 && chips({ label: 'الرقم المعروض', class: 'scroller', value: metric, options: metrics.map(m => [m, METRICS[m]]), onpick: redraw(v => { metric = v; }) }),
-          visible.length ? lineChart({ points: visible, format, label: METRICS[metric] }) : h('p', { class: 'hint' }, 'مفيش تمارين في الفترة دي.'),
+          metrics.length > 1 && chips({ label: 'الرقم المعروض', class: 'scroller', value: metric, options: metrics.map(m => [m, metricName(ex, m)]), onpick: redraw(v => { metric = v; }) }),
+          visible.length ? lineChart({ points: visible, format, label: metricName(ex, metric) }) : h('p', { class: 'hint' }, 'مفيش تمارين في الفترة دي.'),
           points.length > 1 && chips({ label: 'الفترة', class: 'even', value: range, options: RANGES, onpick: redraw(v => { range = v; }) })),
         ex.kind !== 'weight' && ex.kind !== 'time' && !store.bodyweight && h('p', { class: 'hint' }, 'سجّل وزن جسمك في صفحة التقدم عشان نحسب لك أقصى وزن تقديري.'),
         bests(ex, history),

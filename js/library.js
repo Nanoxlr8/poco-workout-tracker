@@ -136,6 +136,12 @@ export function resolveExercise(id, record) {
   };
 }
 
+/** Smallest useful jump for an exercise in a unit; pounds are about double, in 2.5 lb plates. */
+export function usualStep(id, unit) {
+  const kg = BY_ID.get(id)?.step ?? 2.5;
+  return unit === 'lb' ? Math.max(1, Math.round(kg * 2 / 2.5)) * 2.5 : kg;
+}
+
 /** Listed alternatives first, then anything of a similar kind that trains the same main muscle. */
 export function alternatives(id, exercises) {
   const ex = exercises.find(e => e.id === id);

@@ -173,6 +173,20 @@ test('a full disk is reported, not hidden; other tabs are followed', async () =>
   assert.deepEqual([store.bodyweight, seen], [90, ['body']]);
 });
 
+test('two tabs that save at the same moment keep both workouts', async () => {
+  const { local, store: a } = await testStore(), { store: b } = await testStore({ local });
+  const past = (id, date) => ({ id, start: Date.parse(date), items: [{ id: 'i', exId: 'dip', sets: [{ id: 's', reps: 5 }] }] });
+  a.saveSession(past('a', '2026-12-01T10:00'));
+  const fromA = local.getItem('poco3.sessions');
+  b.saveSession(past('b', '2026-12-02T10:00')); // b had not heard of a yet and overwrites it
+  a.adopt('poco3.sessions', local.getItem('poco3.sessions'));
+  b.adopt('poco3.sessions', fromA);
+  const text = local.getItem('poco3.sessions');
+  a.adopt('poco3.sessions', text);
+  assert.equal(local.getItem('poco3.sessions'), text, 'once they agree nobody writes again');
+  assert.deepEqual([a, b, (await testStore({ local })).store].map(s => s.workouts.map(w => w.id)), Array(3).fill(['b', 'a']));
+});
+
 test('420 workouts load, index and save quickly and fit in storage', async () => {
   const { store, local } = await testStore();
   const items = store.program.days[0].items.map(it => ({ exId: it.exId, sets: Array.from({ length: it.sets }, (_, i) => set(8, 20, { id: `x${i}`, rir: 1, at: 1.7e12 })) }));

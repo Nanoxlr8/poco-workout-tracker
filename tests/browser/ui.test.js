@@ -42,7 +42,7 @@ const seed = (page, count) => inApp(page, `async (app, W, count) => {
       return { id: 'i' + k, exId: it.exId, note: '', group: null, goal: it, sets: Array.from({ length: it.sets }, (_, n) => ({ id: 's' + n, kg: kind === 'body' && i > count / 2 ? 5 : null, reps: timed ? null : 6 + (i + n) % 4, sec: timed ? it.min : null, at: start + n * 1e5 })) };
     }) });
   }
-  await store.applyRemote({ sessions }, store.sync);
+  await store.applyRemote({ sessions });
 }`, count);
 
 test('airplane mode: cold start, 14 sets with one tap each, finish, and it is all in the history', async () => {
@@ -300,6 +300,21 @@ test('timed work: the timer counts, and its seconds become the set', async () =>
   await settle(page);
   const [sec] = await inApp(page, 'app => app.store.active.items[4].sets.map(s => s.sec)');
   assert.ok(sec >= 1 && sec <= 4, `${sec}`);
+  await page.context().close();
+});
+
+test('pressing "إنهاء" while the timer runs keeps the walk', async () => {
+  const page = await open();
+  await inApp(page, `(app, W) => {
+    app.store.start(null);
+    app.store.setActive(W.addExercise(app.store.active, 'walk', app.store.context()));
+    app.store.setActive(W.startWork(app.store.active, app.store.active.items[0].id, 1200, { now: Date.now() - 900e3 }));
+  }`);
+  await tap(page, 'أكمل التمرين');
+  await settle(page);
+  await tap(page, 'إنهاء');
+  await page.getByRole('heading', { name: 'ملخص التمرين' }).waitFor();
+  assert.equal(await inApp(page, 'app => Math.round(app.store.workouts[0].items[0].sets[0].sec / 60)'), 15);
   await page.context().close();
 });
 

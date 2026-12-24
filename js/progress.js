@@ -1,6 +1,6 @@
 // Pure training logic: targets, records, volume, consistency, plates. No DOM, no storage.
 import { addDays, dayDiff, dayNumber, DEFAULT_SETTINGS } from './model.js';
-import { count, duration, fromUnit, num, ordinal, sets as setsText, toUnit, weight, WORDS } from './format.js';
+import { count, duration, fromUnit, nextStep, num, ordinal, sets as setsText, toUnit, weight, WORDS } from './format.js';
 
 const round = (n, dp = 2) => Math.round(n * 10 ** dp) / 10 ** dp;
 const isTimed = ex => ex.kind === 'time' || ex.kind === 'cardio';
@@ -60,7 +60,7 @@ const same = (a, b) => Math.abs(a - b) < 0.01;
 const kgValue = (ex, kg) => weight(kg, ex.unit);
 
 /** Move a weight by whole steps in the exercise's own unit. */
-const addSteps = (ex, kg, steps) => fromUnit(Math.max(0, toUnit(kg, ex.unit) + steps * ex.step), ex.unit);
+const addSteps = (ex, kg, steps) => fromUnit(nextStep(toUnit(kg, ex.unit), steps * ex.step), ex.unit);
 
 /** `pct` percent lighter, on the step grid and always at least one step lighter. */
 function lighter(ex, kg, pct) {
@@ -383,7 +383,7 @@ export const metricsFor = (ex, history) => {
   // Only part of the body moves in a squat or a crunch, so an estimated maximum means nothing there.
   const loaded = history.some(p => p.sets.some(s => s.kg > 0)), body = ex.kind === 'body';
   const order = isTimed(ex) ? ['sec', 'load'] : body && !ex.main ? ['reps', 'load', 'volume']
-    : body && !loaded ? ['reps', 'e1rm'] : ['e1rm', 'load', 'reps', 'volume'];
+    : ex.kind === 'assist' ? ['e1rm', 'load', 'reps'] : body && !loaded ? ['reps', 'e1rm'] : ['e1rm', 'load', 'reps', 'volume'];
   return order.filter(metric => history.some(p => series(ex, [p], metric).length));
 };
 

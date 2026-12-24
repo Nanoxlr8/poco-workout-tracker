@@ -155,6 +155,19 @@ test('an edit made while a request is running is sent afterwards', async () => {
   assert.equal(sync.status.pending, 0);
 });
 
+test('a workout finished while the reply is being stored still goes to the PC', async () => {
+  const a = await device(), b = await device(), other = await serve('late');
+  const syncA = createSync(a.store), syncB = createSync(b.store);
+  await syncA.pair(other); await syncB.pair(other);
+  a.store.saveBodyweight(80); await syncA.syncNow(); await syncB.syncNow();
+  a.clock.now += 1000; a.store.saveBodyweight(81); await syncA.syncNow();
+  // b receives a changed record, so it takes a snapshot first; he taps meanwhile
+  const { snapshot } = b.store;
+  b.store.snapshot = reason => { b.store.saveBodyweight(70, '2026-01-02'); return snapshot.call(b.store, reason); };
+  await syncB.syncNow();
+  assert.ok(saved(other).body.some(r => r.kg === 70));
+});
+
 test('failures are quiet, honest states and change nothing', async () => {
   const phone = await device();
   assert.deepEqual([phone.sync.status.state, phone.sync.status.text], ['unpaired', 'محفوظ على الموبايل']);
