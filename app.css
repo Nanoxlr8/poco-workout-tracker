@@ -211,6 +211,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 1.25rem .5rem; padding-inline-end: .5rem; touch-action: none; }
 .sheet-head h2 { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: .25rem 1.25rem; display: flex; flex-direction: column; }
+.sheet-body > * { flex: none; }
 .sheet-body > .field, .sheet-body > .labelled, .sheet-body > .hint, .sheet-body > .chips, .sheet-body > .big, .sheet-body > .steps, .sheet-body > .notice { margin-block: .5rem; }
 .sheet-body > .notice, .sheet .stepper .tone, .sheet .small:not(.accent) { background: var(--raised); }
 .sheet-body > .chips.scroller { margin-inline: -1.25rem; padding-inline: 1.25rem; }
@@ -297,6 +298,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .panel { position: relative; display: flex; flex-direction: column; gap: .625rem; padding: .875rem var(--gap) calc(.75rem + var(--safe-bottom)); background: var(--surface); border-radius: 28px 28px 0 0; }
 
 .warm-card { background: var(--surface); margin-bottom: 1rem; flex: none; }
+.stage > .alarm { margin-bottom: 1rem; }
 .warm-card .row-icon { color: var(--accent); }
 .ex-head { display: flex; flex-direction: column; }
 .ex-head.center { align-items: center; text-align: center; }

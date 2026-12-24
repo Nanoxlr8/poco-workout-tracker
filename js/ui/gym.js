@@ -7,6 +7,7 @@ import { openKeypad } from './keypad.js';
 import { openPicker } from './picker.js';
 import { TAG_NAMES, editExercise, editNote, editSet, effortChips, tagChips } from './editors.js';
 import { createRing, openPlates } from './tools.js';
+import { storageNotice } from './data.js';
 import { openSummary } from './summary.js';
 import { openExercise } from './progress.js';
 import { app } from './app-state.js';
@@ -184,6 +185,7 @@ function createGym() {
     const partners = item.group ? active.items.filter(it => it.group === item.group && it !== item) : [];
     const warm = active.itemIdx === 0 && !W.totalDone(active) && day?.warmup.length ? day.warmup : null;
     fill(stage,
+      storageNotice(),
       warm && row({
         icon: 'flame', class: 'warm-card', title: 'الإحماء الأول', value: `${num(warm.filter(w => active.warm[w.id]).length)} من ${num(warm.length)}`, onclick: () => openWarmup(warm),
       }),

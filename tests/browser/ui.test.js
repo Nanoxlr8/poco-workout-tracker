@@ -215,6 +215,21 @@ test('the back button closes the sheet, then the page, then the workout screen, 
   await page.context().close();
 });
 
+test('a full disk: the workout screen says so, and the sets survive a reload', async () => {
+  const page = await open();
+  await tap(page, 'ابدأ التمرين');
+  await settle(page);
+  await page.evaluate(() => { for (const size of [100000, 100]) try { for (let i = 0; ; i++) localStorage.setItem(`other${size}-${i}`, 'x'.repeat(size)); } catch { /* full */ } });
+  await oneSet(page);
+  await oneSet(page);
+  await oneSet(page);
+  await tap(page, SKIP);
+  await page.getByText('آخر تغيير لسه ما اتحفظش').first().waitFor();
+  await reload(page);
+  assert.equal(await savedSets(page), 3);
+  await page.context().close();
+});
+
 test('own number pad: decimals, no system keyboard, and typing is saved key by key', async () => {
   const page = await open();
   await inApp(page, `(app, W) => {
@@ -456,6 +471,9 @@ for (const [width, scale, digits] of [[360, 100, 'arab'], [360, 130, 'latn'], [3
         .filter(el => el.checkVisibility() && !el.closest('[inert], .scroller, svg, .sr'))
         .filter(el => { const box = el.getBoundingClientRect(); return box.width && (box.left < -0.5 || box.right > innerWidth + 0.5); })
         .map(el => `${el.className || el.tagName} "${el.textContent.slice(0, 40)}"`))) wide.add(`${name}: ${found}`);
+      for (const found of await page.evaluate(() => [...document.querySelectorAll('.row, .stepper, .notice, .labelled, .field')]
+        .filter(el => el.checkVisibility() && !el.closest('[inert]') && el.scrollHeight > el.clientHeight + 1)
+        .map(el => `${el.className} "${el.textContent.slice(0, 40)}" runs into the next line`))) wide.add(`${name}: ${found}`);
       for (const found of await page.evaluate(() => [...document.querySelectorAll('button, .row-title, .stat-value, .set span')]
         .filter(el => el.checkVisibility() && !el.closest('[inert]') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
         .map(el => `${el.className} "${el.textContent.slice(0, 40)}" ${el.scrollWidth} in ${el.clientWidth}`))) wide.add(`${name}: ${found}`);

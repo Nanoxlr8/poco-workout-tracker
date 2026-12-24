@@ -4,6 +4,7 @@ import { createView } from './view.js';
 import { openSheet, toast } from './sheet.js';
 import { isTraining, notice, row } from './parts.js';
 import { openGym, startGym } from './gym.js';
+import { storageNotice } from './data.js';
 import { goalText, openProgram } from './program.js';
 import { openSession, whenText } from './summary.js';
 import { weekdayLetter } from './history.js';
@@ -34,13 +35,7 @@ export function homeView() {
 // ---------- things he should know ----------
 
 function messages() {
-  const { store, newAddress, updater } = app, out = [];
-  if (!store.health.saved) {
-    out.push(notice({
-      icon: 'info', class: 'alarm', title: 'آخر تغيير لسه ما اتحفظش', text: 'مساحة التخزين مليانة. خد نسخة من بياناتك دلوقتي وفضّي مساحة على الموبايل.',
-      actions: [button({ class: 'small accent', text: 'خد نسخة', onclick: () => shareFile(backupFile(store)) })],
-    }));
-  }
+  const { store, newAddress, updater } = app, out = [storageNotice()].filter(Boolean);
   if (newAddress) {
     out.push(notice({
       icon: 'phone', title: 'انقل للنسخة اللي بتشتغل من غير نت', text: 'العنوان ده بيشتغل في البيت بس. بياناتك هتتنقل معاك.',

@@ -83,9 +83,9 @@ export const notice = ({ icon: name, title, text, actions = [], class: cls = '' 
     h('div', { class: 'notice-main' }, h('strong', {}, title), text && h('p', {}, text),
       actions.length ? h('div', { class: 'notice-actions' }, actions) : null));
 
-export const textField = ({ label, value, placeholder, oninput, multiline, max = 80, hideLabel }) => {
+export const textField = ({ label, value, placeholder, oninput, multiline, max = 80, hideLabel, dir }) => {
   const input = h(multiline ? 'textarea' : 'input', {
-    class: 'field-input', value: value ?? '', placeholder, maxlength: max, rows: multiline ? 4 : null,
+    class: 'field-input', value: value ?? '', placeholder, dir, maxlength: max, rows: multiline ? 4 : null,
     ...(!multiline && { type: 'text', enterkeyhint: 'done', autocomplete: 'off' }), oninput: event => oninput(event.target.value),
     onkeydown: event => { if (!multiline && event.key === 'Enter') event.target.blur(); },
   });

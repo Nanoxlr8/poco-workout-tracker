@@ -19,6 +19,12 @@ export async function shareBackup() {
 export function saveBackup() { download(backupFile(app.store)); toast('النسخة نزلت في التنزيلات'); }
 export function saveCsv() { download(csvFile(app.store)); toast('ملف الجدول نزل في التنزيلات'); }
 
+/** Shown at home and during the workout while something could not be written; null when all is well. */
+export const storageNotice = () => app.store.health.saved ? null : notice({
+  icon: 'info', class: 'alarm', title: 'آخر تغيير لسه ما اتحفظش', text: 'مساحة التخزين مليانة. خد نسخة من بياناتك دلوقتي وفضّي مساحة على الموبايل.',
+  actions: [button({ class: 'small accent', text: 'خد نسخة', onclick: shareBackup })],
+});
+
 // ---------- in ----------
 
 /** Ask for a file and show what is in it before anything is added. */
@@ -116,7 +122,7 @@ export function openPairing() {
     body: () => [
       h('ol', { class: 'steps' }, step(1, ['افتح ', h('bdi', { class: 'code' }, 'start_app.bat'), ' على الكمبيوتر.']),
         step(2, 'صوّر المربع اللي هيظهر بكاميرا الموبايل، والتطبيق هيفتح لوحده.'), step(3, 'دوس "اربطهم"، ولو كروم سأل عن أجهزة الشبكة دوس سماح.')),
-      textField({ label: 'أو اكتب العنوان والكود بإيدك', placeholder: '192.168.1.5:8080 ABCD1234', oninput: value => { text = value; } }),
+      textField({ label: 'أو اكتب العنوان والكود بإيدك', dir: 'ltr', placeholder: '192.168.1.5:8080 ABCD1234', oninput: value => { text = value; } }),
     ],
     footer: () => save,
   });
