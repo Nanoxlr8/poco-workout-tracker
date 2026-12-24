@@ -285,7 +285,7 @@ button.row:active, .session-row:active, .set-done:active { background: var(--rai
 .gym { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: var(--safe-top); user-select: none; -webkit-user-select: none; }
 .gym-head { display: flex; align-items: center; gap: .5rem; padding: .25rem .5rem; min-height: 60px; }
 .gym-list { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .45rem; min-height: 48px; }
-.gym-line { display: flex; justify-content: space-between; gap: .5rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; }
+.gym-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .5rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; }
 .gym-place { white-space: nowrap; }
 .gym-clock { color: var(--soft); }
 .gym-track { display: flex; gap: 4px; }
